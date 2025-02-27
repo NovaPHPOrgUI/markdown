@@ -1,0 +1,221 @@
+class Markdown {
+    static MODE_FULL = 0 //全功能
+    static MODE_PREVIEW = 1 //只预览
+    static MODE_SIMPLE = 2//简单模式
+    constructor(id,mode,uri) {
+        this.options = {
+            editor:{
+                // edit&preview: 双栏编辑预览模式
+                // editOnly: 纯编辑模式（没有预览，可通过toolbar切换成双栏或预览模式）
+                // previewOnly: 预览模式（没有编辑框，toolbar只显示“返回编辑”按钮，可通过toolbar切换成编辑模式）
+                defaultModel: 'edit&preview',
+            },
+            toolbars: {
+                toolbar: [
+                    'togglePreview',
+                    'switchModel',
+                    {
+                        strikethrough: ['strikethrough', 'underline', 'sub', 'sup', 'ruby', 'bold', 'italic', 'quote'],
+                    },
+
+                    'size',
+                    '|',
+                    'color',
+                    'emoji',
+                    'header',
+                    '|',
+                    'badge',
+                    'panel',
+                    {
+                        insert: [
+                            'ol',
+                            'ul',
+                            'checklist',
+                            'image',
+                            'audio',
+                            'video',
+                            'file',
+                            'link',
+                            'hr',
+                            'br',
+                            'code',
+                            'formula',
+                            'toc',
+                            'table',
+                            'detail',
+                            'lineTable',
+                            'barTable',
+                            'iframe',
+                        ],
+                    },
+                    'graph',
+                    'echarts',
+                    'card',
+
+                    'redo',
+                    'undo',
+                ],
+                toolbarRight: ['fullScreen', '|', 'export'],
+                bubble: ['bold', 'italic', 'header', 'underline', 'strikethrough', 'sub', 'sup', 'quote', '|', 'size', 'color'], // array or false
+            },
+            fileUpload: function (file, callback) {
+
+                //首先尝试向接口发起文件上传请求
+                const uploader = new FileUploader(file, {
+                    chunkSize: 2 * 1024 * 1024, // 2MB per chunk
+                    endpoint: uri,
+                    onProgress: (current, total) => {
+                        console.log(true, current, total);
+                    },
+                    onComplete: (result) => {
+                        callback(result.data);
+                    },
+                    onError: (error) => {
+                        console.error('Upload failed', error, arguments);
+                        if (/image/i.test(file.type)) {
+                            // 如果上传的是图片，则默认回显base64内容（因为没有图床）
+                            // 创建 FileReader 对象
+                            const reader = new FileReader();
+                            // 读取文件内容
+                            reader.onload = (event) => {
+                                // 获取 base64 内容
+                                const base64Content = event.target.result;
+                                callback(base64Content, {
+                                    name: `${file.name.replace(/\.[^.]+$/, '')}`,
+                                    isShadow: true,
+                                    isRadius: true,
+                                    width: '30%',
+                                    height: 'auto',
+                                });
+                            };
+                            reader.readAsDataURL(file);
+                        } else {
+                            callback(null);
+                        }
+                    }
+                });
+
+                uploader.upload();
+
+
+            },
+            previewer: {
+                lazyLoadImg: {
+                    // 加载图片时如果需要展示loading图，则配置loading图的地址
+                    loadingImgPath: '/static/components/markdown/default.jpg',
+                },
+            },
+        };
+        let toolbars =  {
+                toolbar: [
+                    'togglePreview',
+                    'switchModel',
+                    {
+                        strikethrough: ['strikethrough', 'underline', 'sub', 'sup','bold', 'italic', 'quote'],
+                    },
+
+                    'size',
+                    '|',
+                    'color',
+                    'emoji',
+                    'header',
+                    '|',
+                    'badge',
+                    'panel',
+                    {
+                        insert: [
+                            'ol',
+                            'ul',
+                            'checklist',
+                            'image',
+                            'audio',
+                            'video',
+                            'file',
+                            'link',
+                            'hr',
+                            'br',
+                            'code',
+                            'formula',
+                            'toc',
+                            'table',
+                            'detail',
+                            'lineTable',
+                            'barTable',
+                            'iframe',
+                        ],
+                    },
+                    'graph',
+                    'echarts',
+                    'card',
+
+                    'redo',
+                    'undo',
+                ],
+                toolbarRight: ['fullScreen'],
+                bubble: ['bold', 'italic', 'header', 'underline', 'strikethrough', 'sub', 'sup', 'quote', '|', 'size', 'color'], // array or false
+            }
+        if (mode === Markdown.MODE_PREVIEW){
+            toolbars = {}
+            this.options.editor.defaultModel = "previewOnly"
+            this.options.toolbars.showToolbar = false
+        } else if (mode === Markdown.MODE_SIMPLE){
+            toolbars = {
+                toolbar: [
+                    'togglePreview',
+                    {
+                        strikethrough: ['strikethrough', 'underline', 'bold', 'italic', 'quote'],
+                    },
+                    'size',
+                    '|',
+                    'emoji',
+                    'header',
+                    {
+                        insert: [
+                            'ol',
+                            'ul',
+                            'checklist',
+                            'link',
+                            'hr',
+                            'br',
+                            'code',
+                            'formula',
+                        ],
+                    }
+                ],
+                toolbarRight: ['fullScreen'],
+                bubble:false
+            }
+        }
+        
+        this.options.toolbars = toolbars;
+        this.options.id = id;
+        
+        
+        loader.load(
+            [
+                "/components/markdown/cherry-markdown.min.css",
+                "/components/markdown/cherry-markdown.min.js",
+            ], () => {
+            this.init();
+        });
+    }
+    init() {
+        this.$cherry = new Cherry(this.options);
+    }
+
+    setMarkdown(markdown){
+        $.waitProp(this,"$cherry",()=>{
+            this.$cherry.setMarkdown(markdown)
+        })
+    }
+
+    getMarkdown(){
+        if (this.$cherry) return this.$cherry.getMarkdown()
+        return ''
+    }
+
+    getHtml(){
+        if (this.$cherry) return this.$cherry.getHtml()
+        return ''
+    }
+}
