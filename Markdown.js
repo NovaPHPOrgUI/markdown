@@ -11,7 +11,17 @@ class Markdown {
     static MODE_PREVIEW_SIMPLE = 1 //只预览
     static MODE_PREVIEW_ARTICLE = 3 //文档预览模式
     static MODE_SIMPLE = 2//简单模式
+    isReadOnly() {
+        return this.mode === Markdown.MODE_PREVIEW_ARTICLE || this.mode === Markdown.MODE_PREVIEW_SIMPLE
+    }
+
+    isWrite() {
+        return this.mode === Markdown.MODE_FULL || this.mode === Markdown.MODE_SIMPLE
+    }
+
     constructor(id, mode, uri) {
+        this.mode = mode;
+        this.id = id;
         this.options = {
             editor: {
                 // edit&preview: 双栏编辑预览模式
@@ -114,6 +124,13 @@ class Markdown {
                     loadingImgPath: '/static/components/markdown/default.jpg',
                 },
             },
+            event: {
+                afterChange: (text, html) => {
+                    if (this.isWrite()) {
+                        sessionStorage.setItem("cherry-markdown", text)
+                    }
+                },
+            }
         };
         let toolbars = {
             toolbar: [
@@ -163,7 +180,7 @@ class Markdown {
             toolbarRight: ['fullScreen'],
             bubble: ['bold', 'italic', 'header', 'underline', 'strikethrough', 'sub', 'sup', 'quote', '|', 'size', 'color'], // array or false
         }
-        if (mode === Markdown.MODE_PREVIEW_ARTICLE || mode === Markdown.MODE_PREVIEW_SIMPLE) {
+        if (this.isReadOnly()) {
             toolbars = {}
             this.options.editor.defaultModel = "previewOnly"
             toolbars.showToolbar = false
@@ -231,6 +248,26 @@ class Markdown {
     setMarkdown(markdown) {
         $.waitProp(this, "$cherry", () => {
             this.$cherry.setMarkdown(markdown)
+            if (TranslateUtils) {
+                setTimeout(function () {
+                    let cherry = $("#" + this.id)
+
+                    cherry.find(".cherry-dropdown").each(function (key, item) {
+                        TranslateUtils.autoTranslate(item)
+                    });
+
+
+                    cherry.find(".cherry-toolbar").each(function (key, item) {
+                        TranslateUtils.autoTranslate(item)
+                    });
+                    cherry.find(".cherry-previewer").each(function (key, item) {
+                        TranslateUtils.autoTranslate(item)
+                    });
+                    cherry.find(".cherry-flex-toc").each(function (key, item) {
+                        TranslateUtils.autoTranslate(item)
+                    });
+                }, 1000);
+            }
         })
     }
 
@@ -242,5 +279,9 @@ class Markdown {
     getHtml() {
         if (this.$cherry) return this.$cherry.getHtml()
         return ''
+    }
+
+    destory() {
+        this.$cherry.wrapperDom.remove()
     }
 }
