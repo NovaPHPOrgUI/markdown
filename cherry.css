@@ -1,0 +1,15 @@
+/*
+ * Copyright (c) 2025. Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+ * Morbi non lorem porttitor neque feugiat blandit. Ut vitae ipsum eget quam lacinia accumsan.
+ * Etiam sed turpis ac ipsum condimentum fringilla. Maecenas magna.
+ * Proin dapibus sapien vel ante. Aliquam erat volutpat. Pellentesque sagittis ligula eget metus.
+ * Vestibulum commodo. Ut rhoncus gravida arcu.
+ */
+
+:root,.theme__dark{
+    --bg-color: rgba(var(--mdui-color-background));
+    --text-color: rgba(var(--mdui-color-on-background));
+    --primary-color:rgba(var(--mdui-color-primary));
+    --primary-btn-border-color: rgba(var(--mdui-color-secondary));
+    --primary-btn-text-color: rgba(var(--mdui-color-on-secondary));
+}

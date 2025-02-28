@@ -217,6 +217,7 @@ class Markdown {
         loader.load(
             [
                 "/components/markdown/cherry-markdown.min.css",
+                "/components/markdown/cherry.css",
                 "/components/markdown/cherry-markdown.min.js",
             ], () => {
                 this.init();
