@@ -175,7 +175,7 @@ class Markdown {
                     cssText: "right:1rem"
                 }
                 //检查窗口大小，根据不同窗口大小决定目录的显示模式
-                if (window.outerWidth < 1200) {
+                if (mdui.breakpoint().down("lg")) {
                     toolbars.toc.defaultModel = "pure"
                 } else {
                     toolbars.toc.defaultModel = "full"
