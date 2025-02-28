@@ -243,6 +243,10 @@ class Markdown {
 
     init() {
         this.$cherry = new Cherry(this.options);
+        $.emitter.on("theme", (theme)=> {
+            console.warn(theme)
+            this.$cherry.setTheme(theme);
+        })
     }
 
     setMarkdown(markdown) {
