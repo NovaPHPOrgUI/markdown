@@ -8,11 +8,12 @@
 
 class Markdown {
     static MODE_FULL = 0 //全功能
-    static MODE_PREVIEW = 1 //只预览
+    static MODE_PREVIEW_SIMPLE = 1 //只预览
+    static MODE_PREVIEW_ARTICLE = 3 //文档预览模式
     static MODE_SIMPLE = 2//简单模式
-    constructor(id,mode,uri) {
+    constructor(id, mode, uri) {
         this.options = {
-            editor:{
+            editor: {
                 // edit&preview: 双栏编辑预览模式
                 // editOnly: 纯编辑模式（没有预览，可通过toolbar切换成双栏或预览模式）
                 // previewOnly: 预览模式（没有编辑框，toolbar只显示“返回编辑”按钮，可通过toolbar切换成编辑模式）
@@ -114,59 +115,73 @@ class Markdown {
                 },
             },
         };
-        let toolbars =  {
-                toolbar: [
-                    'togglePreview',
-                    'switchModel',
-                    {
-                        strikethrough: ['strikethrough', 'underline', 'sub', 'sup','bold', 'italic', 'quote'],
-                    },
+        let toolbars = {
+            toolbar: [
+                'togglePreview',
+                'switchModel',
+                {
+                    strikethrough: ['strikethrough', 'underline', 'sub', 'sup', 'bold', 'italic', 'quote'],
+                },
 
-                    'size',
-                    '|',
-                    'color',
-                    'emoji',
-                    'header',
-                    '|',
-                    'badge',
-                    'panel',
-                    {
-                        insert: [
-                            'ol',
-                            'ul',
-                            'checklist',
-                            'image',
-                            'audio',
-                            'video',
-                            'file',
-                            'link',
-                            'hr',
-                            'br',
-                            'code',
-                            'formula',
-                            'toc',
-                            'table',
-                            'detail',
-                            'lineTable',
-                            'barTable',
-                            'iframe',
-                        ],
-                    },
-                    'graph',
-                    'echarts',
-                    'card',
+                'size',
+                '|',
+                'color',
+                'emoji',
+                'header',
+                '|',
+                'badge',
+                'panel',
+                {
+                    insert: [
+                        'ol',
+                        'ul',
+                        'checklist',
+                        'image',
+                        'audio',
+                        'video',
+                        'file',
+                        'link',
+                        'hr',
+                        'br',
+                        'code',
+                        'formula',
+                        'toc',
+                        'table',
+                        'detail',
+                        'lineTable',
+                        'barTable',
+                        'iframe',
+                    ],
+                },
+                'graph',
+                'echarts',
+                'card',
 
-                    'redo',
-                    'undo',
-                ],
-                toolbarRight: ['fullScreen'],
-                bubble: ['bold', 'italic', 'header', 'underline', 'strikethrough', 'sub', 'sup', 'quote', '|', 'size', 'color'], // array or false
-            }
-        if (mode === Markdown.MODE_PREVIEW){
+                'redo',
+                'undo',
+            ],
+            toolbarRight: ['fullScreen'],
+            bubble: ['bold', 'italic', 'header', 'underline', 'strikethrough', 'sub', 'sup', 'quote', '|', 'size', 'color'], // array or false
+        }
+        if (mode === Markdown.MODE_PREVIEW_ARTICLE || mode === Markdown.MODE_PREVIEW_SIMPLE) {
             toolbars = {}
             this.options.editor.defaultModel = "previewOnly"
-            this.options.toolbars.showToolbar = false
-        } else if (mode === Markdown.MODE_SIMPLE){
+            toolbars.showToolbar = false
+            if (mode === Markdown.MODE_PREVIEW_SIMPLE) {
+                toolbars.toc = false
+            } else if (mode === Markdown.MODE_PREVIEW_ARTICLE) {
+                toolbars.toc = {
+                    position: 'fixed',
+                    cssText: "right:1rem"
+                }
+                //检查窗口大小，根据不同窗口大小决定目录的显示模式
+                if (window.outerWidth < 1200) {
+                    toolbars.toc.defaultModel = "pure"
+                } else {
+                    toolbars.toc.defaultModel = "full"
+                }
+            }
+        } else if (mode === Markdown.MODE_SIMPLE) {
             toolbars = {
                 toolbar: [
                     'togglePreview',
@@ -191,38 +206,39 @@ class Markdown {
                     }
                 ],
                 toolbarRight: ['fullScreen'],
-                bubble:false
+                bubble: false
             }
         }
-        
+
         this.options.toolbars = toolbars;
         this.options.id = id;
-        
-        
+
+
         loader.load(
             [
                 "/components/markdown/cherry-markdown.min.css",
                 "/components/markdown/cherry-markdown.min.js",
             ], () => {
-            this.init();
-        });
+                this.init();
+            });
     }
+
     init() {
         this.$cherry = new Cherry(this.options);
     }
 
-    setMarkdown(markdown){
-        $.waitProp(this,"$cherry",()=>{
+    setMarkdown(markdown) {
+        $.waitProp(this, "$cherry", () => {
             this.$cherry.setMarkdown(markdown)
         })
     }
 
-    getMarkdown(){
+    getMarkdown() {
         if (this.$cherry) return this.$cherry.getMarkdown()
         return ''
     }
 
-    getHtml(){
+    getHtml() {
         if (this.$cherry) return this.$cherry.getHtml()
         return ''
     }
