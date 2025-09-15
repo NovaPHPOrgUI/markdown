@@ -14,7 +14,6 @@ class Markdown {
     isReadOnly() {
         return this.mode === Markdown.MODE_PREVIEW_ARTICLE || this.mode === Markdown.MODE_PREVIEW_SIMPLE
     }
-
     isWrite() {
         return this.mode === Markdown.MODE_FULL || this.mode === Markdown.MODE_SIMPLE
     }
@@ -243,35 +242,43 @@ class Markdown {
 
     init() {
         this.$cherry = new Cherry(this.options);
+        this.$cherry.setTheme("light");
         $.emitter.on("theme", (theme)=> {
             console.warn(theme)
             this.$cherry.setTheme(theme);
         })
+        if (TranslateUtils) {
+            setTimeout(function () {
+                let cherry = $("#" + this.id)
+
+                cherry.find(".cherry-dropdown").each(function (key, item) {
+                    TranslateUtils.autoTranslate(item)
+                });
+
+
+                cherry.find(".cherry-toolbar").each(function (key, item) {
+                    TranslateUtils.autoTranslate(item)
+                });
+                cherry.find(".cherry-previewer").each(function (key, item) {
+                    TranslateUtils.autoTranslate(item)
+                });
+                cherry.find(".cherry-flex-toc").each(function (key, item) {
+                    TranslateUtils.autoTranslate(item)
+                });
+            }, 1000);
+        }
+    }
+
+    append(markdown){
+        $.waitProp(this, "$cherry", () => {
+            this.$cherry.insert(markdown)
+        });
     }
 
     setMarkdown(markdown) {
         $.waitProp(this, "$cherry", () => {
             this.$cherry.setMarkdown(markdown)
-            if (TranslateUtils) {
-                setTimeout(function () {
-                    let cherry = $("#" + this.id)
 
-                    cherry.find(".cherry-dropdown").each(function (key, item) {
-                        TranslateUtils.autoTranslate(item)
-                    });
-
-
-                    cherry.find(".cherry-toolbar").each(function (key, item) {
-                        TranslateUtils.autoTranslate(item)
-                    });
-                    cherry.find(".cherry-previewer").each(function (key, item) {
-                        TranslateUtils.autoTranslate(item)
-                    });
-                    cherry.find(".cherry-flex-toc").each(function (key, item) {
-                        TranslateUtils.autoTranslate(item)
-                    });
-                }, 1000);
-            }
         })
     }
 
