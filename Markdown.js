@@ -292,7 +292,16 @@ class Markdown {
         return ''
     }
 
-    destory() {
+    onChanged(callback){
+        let that = this;
+        $.waitProp(this, "$cherry", () => {
+            this.$cherry.editor.editor.on("change", function (instance, changeObj) {
+                callback(that.getMarkdown(), changeObj)
+            })
+        });
+    }
+    
+    destroy() {
         this.$cherry.wrapperDom.remove()
     }
 }
