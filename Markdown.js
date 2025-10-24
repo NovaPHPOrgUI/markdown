@@ -18,7 +18,8 @@ class Markdown {
         return this.mode === Markdown.MODE_FULL || this.mode === Markdown.MODE_SIMPLE
     }
 
-    constructor(id, mode, uri) {
+    constructor(id, mode, uri,onchange) {
+        this.onchange = onchange || null
         this.mode = mode;
         this.id = id;
         this.options = {
@@ -127,6 +128,9 @@ class Markdown {
                 afterChange: (text, html) => {
                     if (this.isWrite()) {
                         sessionStorage.setItem("cherry-markdown", text)
+                        if (onchange !== null){
+                            onchange(text)
+                        }
                     }
                 },
             }
@@ -292,14 +296,6 @@ class Markdown {
         return ''
     }
 
-    onChanged(callback){
-        let that = this;
-        $.waitProp(this, "$cherry", () => {
-            this.$cherry.editor.editor.on("change", function (instance, changeObj) {
-                callback(that.getMarkdown(), changeObj)
-            })
-        });
-    }
     
     destroy() {
         this.$cherry.wrapperDom.remove()
