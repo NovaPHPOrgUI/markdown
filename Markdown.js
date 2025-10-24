@@ -120,7 +120,7 @@ class Markdown {
             previewer: {
                 lazyLoadImg: {
                     // 加载图片时如果需要展示loading图，则配置loading图的地址
-                    loadingImgPath: '/static/components/markdown/default.jpg',
+                    loadingImgPath: '/static/components/markdown/default.png',
                 },
             },
             event: {
