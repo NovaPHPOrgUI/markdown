@@ -124,16 +124,6 @@ class Markdown {
                     loadingImgPath: '/static/components/markdown/default.png',
                 },
             },
-            event: {
-                afterChange: (text, html) => {
-                    if (this.isWrite()) {
-                        sessionStorage.setItem("cherry-markdown", text)
-                        if (onchange !== null){
-                            onchange(text)
-                        }
-                    }
-                },
-            }
         };
         let toolbars = {
             toolbar: [
@@ -246,6 +236,7 @@ class Markdown {
 
     init() {
         this.$cherry = new Cherry(this.options);
+
         this.$cherry.setTheme("auto");
         $.emitter.on("theme", (theme)=> {
             console.warn(theme)
@@ -271,6 +262,15 @@ class Markdown {
                 });
             }, 1000);
         }
+        let that = this;
+        this.$cherry.onChange(function (data) {
+            if (that.isWrite()){
+                sessionStorage.setItem("cherry-markdown",data)
+                if (that.onchange){
+                    that.onchange(data)
+                }
+            }
+        })
     }
 
     append(markdown){
