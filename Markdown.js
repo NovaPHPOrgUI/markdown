@@ -18,8 +18,10 @@ class Markdown {
         return this.mode === Markdown.MODE_FULL || this.mode === Markdown.MODE_SIMPLE
     }
 
-    constructor(id, mode, uri,onchange) {
+    constructor(id, mode, uri,onchange,onUpload) {
         this.onchange = onchange || null
+        this.onUpload = onUpload || null
+        let that = this;
         this.mode = mode;
         this.id = id;
         this.options = {
@@ -87,7 +89,12 @@ class Markdown {
                         console.log(true, current, total);
                     },
                     onComplete: (result) => {
-                        callback(result.data);
+                        if (that.onUpload){
+                            callback(that.onUpload(result.data));
+                        }else {
+                            callback(result.data);
+                        }
+
                     },
                     onError: (error) => {
                         console.error('Upload failed', error, arguments);
