@@ -18,7 +18,7 @@ class Markdown {
         return this.mode === Markdown.MODE_FULL || this.mode === Markdown.MODE_SIMPLE
     }
 
-    constructor(id, mode, uri,onchange,onUpload) {
+    constructor(id, mode, uri,onchange ,onUpload) {
         this.onchange = onchange || null
         this.onUpload = onUpload || null
         let that = this;
@@ -202,29 +202,40 @@ class Markdown {
             toolbars = {
                 toolbar: [
                     'togglePreview',
+                    'switchModel',
                     {
                         strikethrough: ['strikethrough', 'underline', 'bold', 'italic', 'quote'],
                     },
-                    'size',
-                    '|',
                     'emoji',
-                    'header',
                     {
                         insert: [
                             'ol',
                             'ul',
                             'checklist',
+                            'image',
+                            'audio',
+                            'video',
+                            'file',
                             'link',
                             'hr',
                             'br',
                             'code',
                             'formula',
+                            'toc',
+                            'table',
+                            'detail',
+                            'lineTable',
+                            'barTable',
+                            'iframe',
                         ],
-                    }
+                    },
+                    'badge',
+                    'panel',
                 ],
                 toolbarRight: ['fullScreen'],
                 bubble: false
             }
+            this.options.editor.defaultModel = "editOnly";
         }
 
         this.options.toolbars = toolbars;
@@ -246,7 +257,6 @@ class Markdown {
 
         this.$cherry.setTheme("auto");
         $.emitter.on("theme", (theme)=> {
-            console.warn(theme)
             this.$cherry.setTheme(theme);
         })
         if (TranslateUtils) {
