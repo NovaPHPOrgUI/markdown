@@ -255,7 +255,7 @@ class Markdown {
     init() {
         this.$cherry = new Cherry(this.options);
 
-        this.$cherry.setTheme("auto");
+        this.$cherry.setTheme(localStorage.getItem("theme") || "auto");
         $.emitter.on("theme", (theme)=> {
             this.$cherry.setTheme(theme);
         })
