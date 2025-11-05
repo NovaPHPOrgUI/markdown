@@ -91,9 +91,9 @@ class Markdown {
      * 构造函数
      * @param {string} id - 容器元素ID
      * @param {number} mode - 编辑器模式（使用Markdown.MODE_*常量）
-     * @param {string} uri - 文件上传接口地址
-     * @param {Function|null} onchange - 内容变化回调函数
-     * @param {Function|null} onUpload - 文件上传完成回调函数（用于处理上传结果）
+     * @param {string|null} uri - 文件上传接口地址
+     * @param {Function} [onchange] - 内容变化回调函数
+     * @param {Function} [onUpload] - 文件上传完成回调函数（用于处理上传结果）
      */
     constructor(id, mode, uri, onchange, onUpload) {
         this.mode = mode;
