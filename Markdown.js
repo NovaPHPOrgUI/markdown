@@ -275,7 +275,6 @@ class Markdown {
     destroy() {
         if (this.$cherry){
             this.$cherry.wrapperDom.remove();
-            this.$cherry.destroy();
         }
 
     }
