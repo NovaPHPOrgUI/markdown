@@ -198,7 +198,6 @@ class Markdown {
     init() {
         this.$cherry = new Cherry(this.options);
         this.$cherry.setTheme(localStorage.getItem('theme') || 'auto');
-        console.log(this.options,this.mode,this.$cherry)
         $.emitter.on('theme', (theme) => {
             this.$cherry.setTheme(theme);
         });
@@ -239,7 +238,7 @@ class Markdown {
      */
     append(markdown) {
         $.waitProp(this, '$cherry', () => {
-            this.$cherry.insert(markdown);
+          this.$cherry.insert(markdown);
         });
     }
 
@@ -274,6 +273,10 @@ class Markdown {
      * 移除DOM元素并清理资源
      */
     destroy() {
-        this.$cherry.wrapperDom.remove();
+        if (this.$cherry){
+            this.$cherry.wrapperDom.remove();
+            this.$cherry.destroy();
+        }
+
     }
 }
