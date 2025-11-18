@@ -101,7 +101,7 @@ class Markdown {
         this.onchange = onchange || null;
         this.onUpload = onUpload || null;
         this.options = this.buildOptions(uri);
-        this.loadCherryMarkdown();
+        this.init();
     }
 
     /**
@@ -176,20 +176,6 @@ class Markdown {
         uploader.upload();
     }
 
-    /**
-     * 异步加载Cherry Markdown资源文件
-     * 加载完成后自动初始化编辑器
-     */
-    loadCherryMarkdown() {
-        loader.load(
-            [
-                '/components/markdown/cherry-markdown.min.css',
-                '/components/markdown/cherry.css',
-                '/components/markdown/cherry-markdown.min.js',
-            ],
-            () => this.init()
-        );
-    }
 
     /**
      * 初始化Cherry Markdown编辑器实例
