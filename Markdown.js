@@ -94,12 +94,15 @@ class Markdown {
      * @param {string|null} uri - 文件上传接口地址
      * @param {Function} [onchange] - 内容变化回调函数
      * @param {Function} [onUpload] - 文件上传完成回调函数（用于处理上传结果）
+     * @param {Object} [customMenu] - 自定义菜单配置（通过Cherry.createMenuHook创建）
+     *                                 示例：{ help: Cherry.createMenuHook('帮助中心', {...}) }
      */
-    constructor(id, mode, uri, onchange, onUpload) {
+    constructor(id, mode, uri, onchange, onUpload, customMenu) {
         this.mode = mode;
         this.id = id;
         this.onchange = onchange || null;
         this.onUpload = onUpload || null;
+        this.customMenu = customMenu || null;
         this.options = this.buildOptions(uri);
         this.init();
     }
@@ -121,6 +124,36 @@ class Markdown {
                 cssText: 'right:1rem',
                 defaultModel: mdui.breakpoint().down('lg') ? 'pure' : 'full',
             };
+        }
+
+        // 合并自定义菜单配置，并确保自动加入工具栏
+        if (this.customMenu) {
+            const existingCustomMenu = typeof toolbars.customMenu === 'object' && toolbars.customMenu !== null
+                ? toolbars.customMenu
+                : {};
+
+            toolbars.customMenu = {
+                ...existingCustomMenu,
+                ...this.customMenu,
+            };
+
+            const menuNames = Object.keys(this.customMenu);
+            if (menuNames.length > 0) {
+                const rightToolbar = Array.isArray(toolbars.toolbarRight)
+                    ? [...toolbars.toolbarRight]
+                    : (toolbars.toolbarRight ? [toolbars.toolbarRight] : []);
+
+                menuNames.forEach(menuName => {
+                    if (!rightToolbar.includes(menuName)) {
+                        if (rightToolbar.length > 0 && rightToolbar[rightToolbar.length - 1] !== '|') {
+                            rightToolbar.push('|');
+                        }
+                        rightToolbar.push(menuName);
+                    }
+                });
+
+                toolbars.toolbarRight = rightToolbar;
+            }
         }
 
         return {
