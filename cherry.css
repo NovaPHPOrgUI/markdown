@@ -14,3 +14,70 @@
     --primary-btn-text-color: rgba(var(--mdui-color-on-secondary));
     --bg-on-bg-color: rgba(var(--mdui-color-background));
 }
+
+.markdown-diff-dialog {
+    --mdui-dialog-max-width: 90vw;
+}
+.markdown-diff-dialog .mdui-dialog__body {
+    padding: 0;
+    max-height: 70vh;
+    overflow-y: auto;
+}
+.markdown-diff-line {
+    display: flex;
+    align-items: center;
+    padding: 8px 16px;
+    font-family: var(--cherry-code-font, Menlo, Monaco, Consolas, monospace);
+    font-size: 13px;
+    line-height: 1.6;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    gap: 12px;
+}
+.markdown-diff-line:last-child {
+    border-bottom: none;
+}
+.markdown-diff-line--added {
+    background: rgba(46, 204, 113, 0.1);
+    border-left: 3px solid #2ecc71;
+}
+.markdown-diff-line--removed {
+    background: rgba(231, 76, 60, 0.1);
+    border-left: 3px solid #e74c3c;
+}
+.markdown-diff-line--unchanged {
+    background: #fff;
+}
+.markdown-diff-line__sign {
+    font-weight: 700;
+    font-size: 16px;
+    width: 24px;
+    text-align: center;
+    flex-shrink: 0;
+    user-select: none;
+}
+.markdown-diff-line--added .markdown-diff-line__sign {
+    color: #16a34a;
+}
+.markdown-diff-line--removed .markdown-diff-line__sign {
+    color: #dc2626;
+}
+.markdown-diff-line--unchanged .markdown-diff-line__sign {
+    color: rgba(156, 163, 175, 0.4);
+}
+.markdown-diff-line__text {
+    flex: 1;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: rgba(17, 24, 39, 0.9);
+}
+.markdown-diff-line__actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+.markdown-diff-empty {
+    padding: 60px 20px;
+    text-align: center;
+    color: rgba(107, 114, 128, 0.7);
+    font-size: 14px;
+}

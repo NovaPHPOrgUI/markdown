@@ -71,9 +71,9 @@ class Markdown {
         },
     };
 
+
     /**
      * 判断是否为只读模式
-     * @returns {boolean} true表示只读预览模式
      */
     isReadOnly() {
         return this.mode === Markdown.MODE_PREVIEW_ARTICLE || this.mode === Markdown.MODE_PREVIEW_SIMPLE;
@@ -81,7 +81,6 @@ class Markdown {
 
     /**
      * 判断是否为可编辑模式
-     * @returns {boolean} true表示可编辑模式
      */
     isWrite() {
         return this.mode === Markdown.MODE_FULL || this.mode === Markdown.MODE_SIMPLE || this.mode === Markdown.MODE_VERY_SIMPLE;
@@ -89,13 +88,6 @@ class Markdown {
 
     /**
      * 构造函数
-     * @param {string} id - 容器元素ID
-     * @param {number} mode - 编辑器模式（使用Markdown.MODE_*常量）
-     * @param {string|null} uri - 文件上传接口地址
-     * @param {Function} [onchange] - 内容变化回调函数
-     * @param {Function} [onUpload] - 文件上传完成回调函数（用于处理上传结果）
-     * @param {Object} [customMenu] - 自定义菜单配置（通过Cherry.createMenuHook创建）
-     *                                 示例：{ help: Cherry.createMenuHook('帮助中心', {...}) }
      */
     constructor(id, mode, uri, onchange, onUpload, customMenu) {
         this.mode = mode;
@@ -103,21 +95,19 @@ class Markdown {
         this.onchange = onchange || null;
         this.onUpload = onUpload || null;
         this.customMenu = customMenu || null;
+        this.diffDialogState = null;
         this.options = this.buildOptions(uri);
         this.init();
     }
 
     /**
      * 构建Cherry Markdown配置选项
-     * @param {string} uri - 文件上传接口地址
-     * @returns {Object} Cherry Markdown配置对象
      */
     buildOptions(uri) {
         const config = Markdown.MODE_CONFIG[this.mode] || Markdown.MODE_CONFIG[Markdown.MODE_FULL];
         const toolbars = { ...config };
         delete toolbars.editor;
 
-        // 预览文章模式需要根据屏幕尺寸动态配置目录
         if (this.mode === Markdown.MODE_PREVIEW_ARTICLE && toolbars.toc === true) {
             toolbars.toc = {
                 position: 'fixed',
@@ -126,7 +116,6 @@ class Markdown {
             };
         }
 
-        // 合并自定义菜单配置，并确保自动加入工具栏
         if (this.customMenu) {
             const existingCustomMenu = typeof toolbars.customMenu === 'object' && toolbars.customMenu !== null
                 ? toolbars.customMenu
@@ -172,10 +161,6 @@ class Markdown {
 
     /**
      * 处理文件上传
-     * 优先使用上传接口，失败时图片转为base64回显
-     * @param {File} file - 要上传的文件对象
-     * @param {Function} callback - 上传完成回调函数
-     * @param {string} uri - 上传接口地址
      */
     handleFileUpload(file, callback, uri) {
         const uploader = new FileUploader(file, {
@@ -188,7 +173,6 @@ class Markdown {
             },
             onError: (error) => {
                 console.error('Upload failed', error, arguments);
-                // 图片上传失败时回退到base64显示（适用于无图床场景）
                 if (/image/i.test(file.type)) {
                     const reader = new FileReader();
                     reader.onload = (event) => {
@@ -209,10 +193,8 @@ class Markdown {
         uploader.upload();
     }
 
-
     /**
      * 初始化Cherry Markdown编辑器实例
-     * 配置主题、翻译、内容变化监听等
      */
     init() {
         this.$cherry = new Cherry(this.options);
@@ -221,12 +203,10 @@ class Markdown {
             this.$cherry.setTheme(theme);
         });
 
-        // 延迟翻译以确保DOM已渲染
         if (TranslateUtils) {
             setTimeout(() => this.translateElements(), 1000);
         }
 
-        // 可编辑模式下保存内容到sessionStorage并触发回调
         this.$cherry.onChange((data) => {
             if (this.isWrite()) {
                 sessionStorage.setItem('cherry-markdown', data);
@@ -239,7 +219,6 @@ class Markdown {
 
     /**
      * 翻译编辑器界面元素
-     * 查找所有需要翻译的DOM元素并应用自动翻译
      */
     translateElements() {
         const cherry = $(`#${this.id}`);
@@ -253,7 +232,6 @@ class Markdown {
 
     /**
      * 在光标位置插入Markdown内容
-     * @param {string} markdown - 要插入的Markdown文本
      */
     append(markdown) {
         $.waitProp(this, '$cherry', () => {
@@ -263,7 +241,6 @@ class Markdown {
 
     /**
      * 设置编辑器内容（替换全部）
-     * @param {string} markdown - Markdown文本内容
      */
     setMarkdown(markdown) {
         $.waitProp(this, '$cherry', () => {
@@ -273,7 +250,6 @@ class Markdown {
 
     /**
      * 获取当前Markdown内容
-     * @returns {string} Markdown文本，编辑器未初始化时返回空字符串
      */
     getMarkdown() {
         return this.$cherry ? this.$cherry.getMarkdown() : '';
@@ -281,20 +257,284 @@ class Markdown {
 
     /**
      * 获取当前HTML内容
-     * @returns {string} HTML文本，编辑器未初始化时返回空字符串
      */
     getHtml() {
         return this.$cherry ? this.$cherry.getHtml() : '';
     }
 
     /**
+     * 显示 diff 对话框
+     */
+    async showInlineDiff(targetMarkdown, options = {}) {
+        if (!this.isWrite()) {
+            $.toaster.error('当前模式不可编辑');
+            return;
+        }
+
+        const baseContent = this.getMarkdown() || '';
+        const targetContent = targetMarkdown || '';
+
+        const diffResult = Diff.diffLines(baseContent, targetContent);
+
+        // 检查是否有实际变更
+        const hasChanges = diffResult.some(part => part.added || part.removed);
+        if (!hasChanges) {
+            $.toaster.info('没有需要确认的变更');
+            if (typeof options.onComplete === 'function') {
+                options.onComplete(baseContent);
+            }
+            return;
+        }
+
+        this.closeDiffDialog();
+
+        const state = {
+            baseContent,
+            targetContent,
+            diffResult,
+            acceptedChanges: new Set(),
+            rejectedChanges: new Set(),
+            onComplete: options.onComplete,
+            dialog: null,
+        };
+
+        this.diffDialogState = state;
+        this.renderDiffDialog();
+
+    }
+
+    /**
+     * 渲染 diff 对话框
+     */
+    renderDiffDialog() {
+        const state = this.diffDialogState;
+        if (!state) {
+            return;
+        }
+        
+        const dialogHtml = `
+            <mdui-dialog class="markdown-diff-dialog" close-on-overlay-click="false">
+                <span slot="headline">AI 变更确认</span>
+                <div slot="description" style="padding: 0;">
+                    ${this.buildDiffContent(state)}
+                </div>
+                <mdui-button slot="action" variant="tonal" class="diff-cancel-btn">取消</mdui-button>
+                <mdui-button slot="action" variant="elevated" class="diff-accept-all-btn">全部接受</mdui-button>
+            </mdui-dialog>
+        `;
+        
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = dialogHtml;
+        const dialog = tempDiv.firstElementChild;
+        document.body.appendChild(dialog);
+        
+        state.dialog = dialog;
+        
+        // 绑定事件
+        dialog.querySelector('.diff-cancel-btn').addEventListener('click', () => {
+            this.closeDiffDialog(false);
+        });
+        
+        dialog.querySelector('.diff-accept-all-btn').addEventListener('click', () => {
+            this.applyAllChanges();
+        });
+        
+        // 绑定逐行按钮
+        dialog.querySelectorAll('[data-action]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const action = e.target.dataset.action;
+                const lineId = e.target.dataset.lineId;
+                this.handleLineAction(lineId, action);
+            });
+        });
+        
+        dialog.open = true;
+    }
+
+    /**
+     * 构建 diff 内容
+     */
+    buildDiffContent(state) {
+        if (!state.diffResult || !state.diffResult.length) {
+            return '<div class="markdown-diff-empty">没有变更</div>';
+        }
+        
+        let html = '';
+        let lineId = 0;
+        
+        state.diffResult.forEach(part => {
+            const lines = part.value.split('\n');
+            // 移除最后一个空行（split 会产生）
+            if (lines[lines.length - 1] === '') {
+                lines.pop();
+            }
+            
+            lines.forEach(line => {
+                const currentLineId = `line-${lineId++}`;
+                const isAccepted = state.acceptedChanges.has(currentLineId);
+                const isRejected = state.rejectedChanges.has(currentLineId);
+                
+                if (part.added) {
+                    if (isRejected) {
+                        return; // 已拒绝，不显示
+                    }
+                    const sign = isAccepted ? '✓' : '+';
+                    const actions = isAccepted 
+                        ? '' 
+                        : `<div class="markdown-diff-line__actions">
+                             <mdui-button variant="text" data-action="accept" data-line-id="${currentLineId}">接受</mdui-button>
+                             <mdui-button variant="text" data-action="reject" data-line-id="${currentLineId}">拒绝</mdui-button>
+                           </div>`;
+                    html += `<div class="markdown-diff-line markdown-diff-line--added" data-line-id="${currentLineId}">
+                        <span class="markdown-diff-line__sign">${sign}</span>
+                        <pre class="markdown-diff-line__text">${this.escapeHtml(line || '(空行)')}</pre>
+                        ${actions}
+                    </div>`;
+                } else if (part.removed) {
+                    if (isAccepted) {
+                        return; // 已接受删除，不显示
+                    }
+                    const sign = isRejected ? '✗' : '-';
+                    const actions = isRejected 
+                        ? '' 
+                        : `<div class="markdown-diff-line__actions">
+                             <mdui-button variant="text" data-action="accept" data-line-id="${currentLineId}">接受删除</mdui-button>
+                             <mdui-button variant="text" data-action="reject" data-line-id="${currentLineId}">保留</mdui-button>
+                           </div>`;
+                    html += `<div class="markdown-diff-line markdown-diff-line--removed" data-line-id="${currentLineId}">
+                        <span class="markdown-diff-line__sign">${sign}</span>
+                        <pre class="markdown-diff-line__text">${this.escapeHtml(line || '(空行)')}</pre>
+                        ${actions}
+                    </div>`;
+                } else {
+                    html += `<div class="markdown-diff-line markdown-diff-line--unchanged">
+                        <span class="markdown-diff-line__sign"> </span>
+                        <pre class="markdown-diff-line__text">${this.escapeHtml(line || '(空行)')}</pre>
+                    </div>`;
+                }
+            });
+        });
+        
+        return html;
+    }
+
+    /**
+     * HTML 转义
+     */
+    escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    /**
+     * 处理单行操作
+     */
+    handleLineAction(lineId, action) {
+        const state = this.diffDialogState;
+        if (!state) {
+            return;
+        }
+        
+        if (action === 'accept') {
+            state.acceptedChanges.add(lineId);
+            state.rejectedChanges.delete(lineId);
+        } else if (action === 'reject') {
+            state.rejectedChanges.add(lineId);
+            state.acceptedChanges.delete(lineId);
+        }
+        
+        // 重新渲染
+        const description = state.dialog.querySelector('[slot="description"]');
+        description.innerHTML = this.buildDiffContent(state);
+        
+        // 重新绑定事件
+        state.dialog.querySelectorAll('[data-action]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const action = e.target.dataset.action;
+                const lineId = e.target.dataset.lineId;
+                this.handleLineAction(lineId, action);
+            });
+        });
+    }
+
+    /**
+     * 应用所有变更
+     */
+    applyAllChanges() {
+        const state = this.diffDialogState;
+        if (!state) {
+            return;
+        }
+        
+        // 构建最终内容
+        let finalLines = [];
+        let lineId = 0;
+        
+        state.diffResult.forEach(part => {
+            const lines = part.value.split('\n');
+            if (lines[lines.length - 1] === '') {
+                lines.pop();
+            }
+            
+            lines.forEach(line => {
+                const currentLineId = `line-${lineId++}`;
+                
+                if (part.added) {
+                    // 新增行：如果没被拒绝，就加入
+                    if (!state.rejectedChanges.has(currentLineId)) {
+                        finalLines.push(line);
+                    }
+                } else if (part.removed) {
+                    // 删除行：如果被拒绝（即保留），就加入
+                    if (state.rejectedChanges.has(currentLineId)) {
+                        finalLines.push(line);
+                    }
+                } else {
+                    // 不变的行：直接加入
+                    finalLines.push(line);
+                }
+            });
+        });
+        
+        const finalContent = finalLines.join('\n');
+        this.setMarkdown(finalContent);
+        this.closeDiffDialog(true);
+    }
+
+    /**
+     * 关闭 diff 对话框
+     */
+    closeDiffDialog(completed = false) {
+        if (!this.diffDialogState) {
+            return;
+        }
+        
+        const state = this.diffDialogState;
+        
+        if (state.dialog) {
+            state.dialog.open = false;
+            setTimeout(() => {
+                if (state.dialog && state.dialog.parentNode) {
+                    state.dialog.parentNode.removeChild(state.dialog);
+                }
+            }, 300);
+        }
+        
+        if (completed && typeof state.onComplete === 'function') {
+            state.onComplete(this.getMarkdown());
+        }
+        
+        this.diffDialogState = null;
+    }
+
+    /**
      * 销毁编辑器实例
-     * 移除DOM元素并清理资源
      */
     destroy() {
+        this.closeDiffDialog();
         if (this.$cherry){
             this.$cherry.wrapperDom.remove();
         }
-
     }
 }
