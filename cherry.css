@@ -45,7 +45,7 @@
     border-left: 3px solid #e74c3c;
 }
 .markdown-diff-line--unchanged {
-    background: #fff;
+    background: rgba(var(--mdui-color-background));
 }
 .markdown-diff-line__sign {
     font-weight: 700;
