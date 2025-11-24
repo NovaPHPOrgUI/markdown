@@ -387,7 +387,7 @@ class Markdown {
                            </div>`;
                     html += `<div class="markdown-diff-line markdown-diff-line--added" data-line-id="${currentLineId}">
                         <span class="markdown-diff-line__sign">${sign}</span>
-                        <pre class="markdown-diff-line__text">${this.escapeHtml(line || '(空行)')}</pre>
+                        <pre class="markdown-diff-line__text">${$.escapeHtml(line || '(空行)')}</pre>
                         ${actions}
                     </div>`;
                 } else if (part.removed) {
@@ -403,13 +403,13 @@ class Markdown {
                            </div>`;
                     html += `<div class="markdown-diff-line markdown-diff-line--removed" data-line-id="${currentLineId}">
                         <span class="markdown-diff-line__sign">${sign}</span>
-                        <pre class="markdown-diff-line__text">${this.escapeHtml(line || '(空行)')}</pre>
+                        <pre class="markdown-diff-line__text">${$.escapeHtml(line || '(空行)')}</pre>
                         ${actions}
                     </div>`;
                 } else {
                     html += `<div class="markdown-diff-line markdown-diff-line--unchanged">
                         <span class="markdown-diff-line__sign"> </span>
-                        <pre class="markdown-diff-line__text">${this.escapeHtml(line || '(空行)')}</pre>
+                        <pre class="markdown-diff-line__text">${$.escapeHtml(line || '(空行)')}</pre>
                     </div>`;
                 }
             });
