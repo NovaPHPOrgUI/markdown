@@ -68,7 +68,7 @@
     flex: 1;
     white-space: pre-wrap;
     word-break: break-word;
-    color: rgba(17, 24, 39, 0.9);
+    color:  rgba(var(--mdui-color-on-background));
 }
 .markdown-diff-line__actions {
     display: flex;
