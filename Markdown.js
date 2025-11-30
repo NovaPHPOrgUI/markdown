@@ -203,9 +203,7 @@ class Markdown {
             this.$cherry.setTheme(theme);
         });
 
-        if (TranslateUtils) {
-            setTimeout(() => this.translateElements(), 1000);
-        }
+
 
         this.$cherry.onChange((data) => {
             if (this.isWrite()) {
