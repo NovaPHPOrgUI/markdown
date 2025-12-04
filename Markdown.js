@@ -94,17 +94,6 @@ class Markdown {
                 },
                 ...config.previewer,
             },
-            callback: {
-                afterChange: (text, html) => {
-                    if (this.isWrite()) {
-                        sessionStorage.setItem('cherry-markdown', text);
-                        if (config.onChange) {
-                            config.onChange(text, html);
-                        }
-                    }
-                },
-                ...config.callback,
-            },
             engine: config.engine,
             isPreviewOnly: config.isPreviewOnly || false,
             autoScrollByCursor: config.autoScrollByCursor !== undefined ? config.autoScrollByCursor : true,
@@ -115,15 +104,22 @@ class Markdown {
             ...config,
         };
 
+
         // 初始化Cherry实例
         this.cherry = new Cherry(options);
         this.cherry.setTheme(localStorage.getItem('theme') || 'auto');
-        
         // 监听主题变更
         $.emitter.on('theme', (theme) => {
             this.cherry.setTheme(theme);
         });
-
+        this.cherry.onChange((data) => {
+            if (this.isWrite()) {
+                sessionStorage.setItem('cherry-markdown', data);
+                if (config.onChange) {
+                    config.onChange(data);
+                }
+            }
+        });
         this.translateElements();
     }
 

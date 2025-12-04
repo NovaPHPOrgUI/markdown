@@ -13,6 +13,7 @@
     --primary-btn-border-color: rgba(var(--mdui-color-secondary));
     --primary-btn-text-color: rgba(var(--mdui-color-on-secondary));
     --bg-on-bg-color: rgba(var(--mdui-color-background));
+    --code-bg: rgba(var(--mdui-color-surface-container));
 }
 
 .markdown-diff-dialog {
