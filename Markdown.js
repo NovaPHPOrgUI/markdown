@@ -8,211 +8,137 @@
 
 /**
  * Markdown编辑器封装类
- * 基于Cherry Markdown编辑器，提供多种模式配置和统一接口
+ * 基于Cherry Markdown编辑器，提供便捷接口和完整API访问
+ * 
+ * @example
+ * const md = new Markdown('editor-id', {
+ *   editor: { defaultModel: 'edit&preview' },
+ *   toolbars: { toolbar: ['bold', 'italic'] },
+ *   fileUpload: (file, callback) => { ... }
+ * });
+ * 
+ * // 直接访问Cherry实例
+ * md.cherry.setMarkdown('content');
+ * md.cherry.getMarkdown();
  */
 class Markdown {
-    /** 全功能模式：支持所有编辑功能和预览 */
-    static MODE_FULL = 0;
-    /** 简单预览模式：只预览，无工具栏 */
-    static MODE_PREVIEW_SIMPLE = 1;
-    /** 文档预览模式：预览 + 固定目录 */
-    static MODE_PREVIEW_ARTICLE = 3;
-    /** 简单编辑模式：精简工具栏，编辑模式 */
-    static MODE_SIMPLE = 2;
-    /** 极简模式：最小工具栏，仅基础编辑 */
-    static MODE_VERY_SIMPLE = 4;
-
-    /** 基础工具栏按钮 */
-    static TOOLBAR_BASE = ['togglePreview', 'switchModel'];
-    /** 完整格式工具栏（包含ruby等高级功能） */
-    static STRIKETHROUGH_FULL = ['strikethrough', 'underline', 'sub', 'sup', 'ruby', 'bold', 'italic', 'quote'];
-    /** 简化格式工具栏（不包含ruby） */
-    static STRIKETHROUGH_SIMPLE = ['strikethrough', 'underline', 'bold', 'italic', 'quote'];
-    /** 完整插入菜单（包含所有插入选项） */
-    static INSERT_FULL = ['ol', 'ul', 'checklist', 'image', 'audio', 'video', 'file', 'link', 'hr', 'br', 'code', 'formula', 'toc', 'table', 'detail', 'lineTable', 'barTable', 'iframe'];
-    /** 标准气泡菜单配置 */
-    static BUBBLE_STANDARD = ['bold', 'italic', 'header', 'underline', 'strikethrough', 'sub', 'sup', 'quote', '|', 'size', 'color'];
-
     /**
-     * 模式配置映射表
-     * 每种模式对应一套完整的工具栏和编辑器配置
-     * 新增模式只需在此添加配置即可，无需修改业务逻辑
+     * 构造函数
+     * 
+     * @param {string} id - 编辑器容器ID
+     * @param {object} config - Cherry Markdown配置对象
+     * @param {object} [config.editor] - 编辑器配置
+     * @param {string} [config.editor.defaultModel='edit&preview'] - 编辑器默认模式：'edit&preview'（双栏编辑预览）、'editOnly'（纯编辑）、'previewOnly'（预览）
+     * @param {string} [config.editor.theme='default'] - CodeMirror主题名称
+     * @param {string} [config.editor.height='100%'] - 编辑器高度
+     * @param {boolean} [config.editor.showStats=true] - 是否显示统计信息
+     * @param {boolean} [config.editor.autoSave2Textarea=false] - 是否自动将编辑区内容回写到textarea
+     * @param {boolean} [config.editor.convertWhenPaste=true] - 粘贴时是否自动将HTML转成Markdown
+     * @param {object} [config.editor.codemirror] - CodeMirror配置
+     * @param {boolean} [config.editor.codemirror.autofocus=true] - 是否自动聚焦
+     * @param {boolean} [config.editor.codemirror.lineNumbers=false] - 是否显示行号
+     * @param {string} [config.editor.writingStyle='normal'] - 书写风格：'normal'（普通）、'typewriter'（打字机）、'focus'（专注）
+     * @param {boolean} [config.editor.showFullWidthMark=true] - 是否高亮全角符号
+     * @param {boolean} [config.editor.showSuggestList=true] - 是否显示联想框
+     * @param {object} [config.toolbars] - 工具栏配置
+     * @param {boolean} [config.toolbars.showToolbar=true] - 是否显示工具栏
+     * @param {array|false} [config.toolbars.toolbar] - 左侧工具栏按钮数组
+     * @param {array} [config.toolbars.toolbarRight] - 右侧工具栏按钮数组
+     * @param {array|false} [config.toolbars.bubble] - 气泡菜单配置，false表示禁用
+     * @param {boolean|object} [config.toolbars.toc] - 目录配置，false表示禁用，object可配置位置和样式
+     * @param {string} [config.toolbars.theme='dark'] - 工具栏主题：'light'或'dark'
+     * @param {object} [config.toolbars.customMenu] - 自定义菜单配置
+     * @param {object} [config.toolbars.shortcutKey] - 快捷键配置
+     * @param {function} [config.fileUpload] - 文件上传回调函数 (file, callback) => {}
+     * @param {object} [config.previewer] - 预览器配置
+     * @param {object} [config.previewer.lazyLoadImg] - 图片懒加载配置
+     * @param {string} [config.previewer.lazyLoadImg.loadingImgPath] - 加载中图片路径
+     * @param {number} [config.previewer.lazyLoadImg.maxNumPerTime=2] - 同时最多加载图片数
+     * @param {number} [config.previewer.lazyLoadImg.noLoadImgNum=5] - 不进行懒加载的图片数量，-1表示全部不懒加载
+     * @param {number} [config.previewer.lazyLoadImg.autoLoadImgNum=5] - 首次自动加载图片数，-1表示全部自动加载
+     * @param {boolean} [config.previewer.enablePreviewerBubble=true] - 是否启用预览区域编辑能力
+     * @param {object} [config.engine] - 解析引擎配置
+     * @param {object} [config.engine.global] - 全局配置
+     * @param {boolean} [config.engine.global.classicBr=false] - 是否启用经典换行逻辑
+     * @param {function} [config.engine.global.urlProcessor] - 全局URL处理器
+     * @param {string} [config.engine.global.htmlWhiteList] - 额外允许渲染的HTML标签，用竖线分隔
+     * @param {object} [config.engine.syntax] - 语法配置
+     * @param {object} [config.callback] - 回调函数配置
+     * @param {function} [config.callback.afterChange] - 内容变更回调 (text, html) => {}
+     * @param {function} [config.callback.afterInit] - 初始化完成回调 (text, html) => {}
+     * @param {function} [config.callback.beforeImageMounted] - 图片挂载前回调 (srcProp, src) => {}
+     * @param {function} [config.callback.onClickPreview] - 预览区域点击回调 (event) => {}
+     * @param {function} [config.callback.onCopyCode] - 复制代码回调 (event, code) => {}
+     * @param {function} [config.callback.onPaste] - 粘贴回调 (clipboardData) => {}
+     * @param {function} [config.onChange] - 内容变更回调（便捷方式，等同于callback.afterChange）
+     * @param {boolean} [config.isPreviewOnly=false] - 是否为纯预览模式（预览页面不需要绑定事件）
+     * @param {boolean} [config.autoScrollByCursor=true] - 预览区域是否跟随编辑器光标自动滚动
+     * @param {boolean} [config.forceAppend=true] - 外层容器不存在时是否强制输出到body上
+     * @param {string} [config.locale='zh_CN'] - 语言设置
+     * @param {boolean} [config.autoScrollByHashAfterInit=true] - 初始化后是否检查location.hash尝试滚动到对应位置
+     * @param {object} [config.fileTypeLimitMap] - 文件类型限制映射
      */
-    static MODE_CONFIG = {
-        [Markdown.MODE_FULL]: {
-            editor: { defaultModel: 'edit&preview' },
-            toolbar: [...Markdown.TOOLBAR_BASE, { strikethrough: Markdown.STRIKETHROUGH_FULL }, 'size', '|', 'color', 'emoji', 'header', '|', 'badge', 'panel', { insert: Markdown.INSERT_FULL }, 'graph', 'echarts', 'card', 'redo', 'undo'],
-            toolbarRight: ['fullScreen', '|', 'export'],
-            bubble: Markdown.BUBBLE_STANDARD,
-        },
-        [Markdown.MODE_SIMPLE]: {
-            editor: { defaultModel: 'editOnly' },
-            toolbar: [...Markdown.TOOLBAR_BASE, { strikethrough: Markdown.STRIKETHROUGH_SIMPLE }, 'emoji', { insert: Markdown.INSERT_FULL }, 'badge', 'panel'],
-            toolbarRight: ['fullScreen'],
-            bubble: false,
-        },
-        [Markdown.MODE_VERY_SIMPLE]: {
-            editor: { defaultModel: 'editOnly' },
-            toolbar: Markdown.TOOLBAR_BASE,
-            toolbarRight: [],
-            bubble: false,
-            toc: false,
-            stats: false,
-        },
-        [Markdown.MODE_PREVIEW_SIMPLE]: {
-            editor: { defaultModel: 'previewOnly' },
-            showToolbar: false,
-            toc: false,
-        },
-        [Markdown.MODE_PREVIEW_ARTICLE]: {
-            editor: { defaultModel: 'previewOnly' },
-            showToolbar: false,
-            toc: true, // 标记需要动态配置（根据屏幕尺寸决定显示模式）
-        },
-    };
+    constructor(id, config = {}) {
+        this.id = id;
+        this.diffDialogState = null;
 
+        // 合并默认配置
+        const options = {
+            id: this.id,
+            editor: { defaultModel: 'edit&preview', ...config.editor },
+            toolbars: config.toolbars || {},
+            fileUpload: config.fileUpload,
+            previewer: {
+                lazyLoadImg: {
+                    loadingImgPath: '/static/components/markdown/default.png',
+                },
+                ...config.previewer,
+            },
+            callback: {
+                afterChange: (text, html) => {
+                    if (this.isWrite()) {
+                        sessionStorage.setItem('cherry-markdown', text);
+                        if (config.onChange) {
+                            config.onChange(text, html);
+                        }
+                    }
+                },
+                ...config.callback,
+            },
+            engine: config.engine,
+            isPreviewOnly: config.isPreviewOnly || false,
+            autoScrollByCursor: config.autoScrollByCursor !== undefined ? config.autoScrollByCursor : true,
+            forceAppend: config.forceAppend !== undefined ? config.forceAppend : true,
+            locale: config.locale || 'zh_CN',
+            autoScrollByHashAfterInit: config.autoScrollByHashAfterInit !== undefined ? config.autoScrollByHashAfterInit : true,
+            fileTypeLimitMap: config.fileTypeLimitMap,
+            ...config,
+        };
 
-    /**
-     * 判断是否为只读模式
-     */
-    isReadOnly() {
-        return this.mode === Markdown.MODE_PREVIEW_ARTICLE || this.mode === Markdown.MODE_PREVIEW_SIMPLE;
+        // 初始化Cherry实例
+        this.cherry = new Cherry(options);
+        this.cherry.setTheme(localStorage.getItem('theme') || 'auto');
+        
+        // 监听主题变更
+        $.emitter.on('theme', (theme) => {
+            this.cherry.setTheme(theme);
+        });
+
+        this.translateElements();
     }
 
     /**
      * 判断是否为可编辑模式
      */
     isWrite() {
-        return this.mode === Markdown.MODE_FULL || this.mode === Markdown.MODE_SIMPLE || this.mode === Markdown.MODE_VERY_SIMPLE;
+        return !this.cherry?.options?.isPreviewOnly;
     }
 
     /**
-     * 构造函数
+     * 判断是否为只读模式
      */
-    constructor(id, mode, uri, onchange, onUpload, customMenu) {
-        this.mode = mode;
-        this.id = id;
-        this.onchange = onchange || null;
-        this.onUpload = onUpload || null;
-        this.customMenu = customMenu || null;
-        this.diffDialogState = null;
-        this.options = this.buildOptions(uri);
-        this.init();
-    }
-
-    /**
-     * 构建Cherry Markdown配置选项
-     */
-    buildOptions(uri) {
-        const config = Markdown.MODE_CONFIG[this.mode] || Markdown.MODE_CONFIG[Markdown.MODE_FULL];
-        const toolbars = { ...config };
-        delete toolbars.editor;
-
-        if (this.mode === Markdown.MODE_PREVIEW_ARTICLE && toolbars.toc === true) {
-            toolbars.toc = {
-                position: 'fixed',
-                cssText: 'right:1rem',
-                defaultModel: mdui.breakpoint().down('lg') ? 'pure' : 'full',
-            };
-        }
-
-        if (this.customMenu) {
-            const existingCustomMenu = typeof toolbars.customMenu === 'object' && toolbars.customMenu !== null
-                ? toolbars.customMenu
-                : {};
-
-            toolbars.customMenu = {
-                ...existingCustomMenu,
-                ...this.customMenu,
-            };
-
-            const menuNames = Object.keys(this.customMenu);
-            if (menuNames.length > 0) {
-                const rightToolbar = Array.isArray(toolbars.toolbarRight)
-                    ? [...toolbars.toolbarRight]
-                    : (toolbars.toolbarRight ? [toolbars.toolbarRight] : []);
-
-                menuNames.forEach(menuName => {
-                    if (!rightToolbar.includes(menuName)) {
-                        if (rightToolbar.length > 0 && rightToolbar[rightToolbar.length - 1] !== '|') {
-                            rightToolbar.push('|');
-                        }
-                        rightToolbar.push(menuName);
-                    }
-                });
-
-                toolbars.toolbarRight = rightToolbar;
-            }
-        }
-
-        return {
-            id: this.id,
-            editor: config.editor || { defaultModel: 'edit&preview' },
-            toolbars: toolbars,
-            fileUpload: (file, callback) => this.handleFileUpload(file, callback, uri),
-            previewer: {
-                lazyLoadImg: {
-                    loadingImgPath: '/static/components/markdown/default.png',
-                },
-            },
-            ...(config.stats === false && { stats: false }),
-        };
-    }
-
-    /**
-     * 处理文件上传
-     */
-    handleFileUpload(file, callback, uri) {
-        const uploader = new FileUploader(file, {
-            chunkSize: 2 * 1024 * 1024,
-            endpoint: uri,
-            onProgress: (current, total) => console.log(true, current, total),
-            onComplete: (result) => {
-                const data = this.onUpload ? this.onUpload(result.data) : result.data;
-                callback(data);
-            },
-            onError: (error) => {
-                console.error('Upload failed', error, arguments);
-                if (/image/i.test(file.type)) {
-                    const reader = new FileReader();
-                    reader.onload = (event) => {
-                        callback(event.target.result, {
-                            name: file.name.replace(/\.[^.]+$/, ''),
-                            isShadow: true,
-                            isRadius: true,
-                            width: '30%',
-                            height: 'auto',
-                        });
-                    };
-                    reader.readAsDataURL(file);
-                } else {
-                    callback(null);
-                }
-            },
-        });
-        uploader.upload();
-    }
-
-    /**
-     * 初始化Cherry Markdown编辑器实例
-     */
-    init() {
-        this.$cherry = new Cherry(this.options);
-        this.$cherry.setTheme(localStorage.getItem('theme') || 'auto');
-        $.emitter.on('theme', (theme) => {
-            this.$cherry.setTheme(theme);
-        });
-
-
-
-        this.$cherry.onChange((data) => {
-            if (this.isWrite()) {
-                sessionStorage.setItem('cherry-markdown', data);
-                if (this.onchange) {
-                    this.onchange(data);
-                }
-            }
-        });
+    isReadOnly() {
+        return !this.isWrite();
     }
 
     /**
@@ -232,8 +158,8 @@ class Markdown {
      * 在光标位置插入Markdown内容
      */
     append(markdown) {
-        $.waitProp(this, '$cherry', () => {
-          this.$cherry.insert(markdown);
+        $.waitProp(this, 'cherry', () => {
+            this.cherry.insert(markdown);
         });
     }
 
@@ -241,8 +167,8 @@ class Markdown {
      * 设置编辑器内容（替换全部）
      */
     setMarkdown(markdown) {
-        $.waitProp(this, '$cherry', () => {
-            this.$cherry.setMarkdown(markdown);
+        $.waitProp(this, 'cherry', () => {
+            this.cherry.setMarkdown(markdown);
         });
     }
 
@@ -250,14 +176,14 @@ class Markdown {
      * 获取当前Markdown内容
      */
     getMarkdown() {
-        return this.$cherry ? this.$cherry.getMarkdown() : '';
+        return this.cherry ? this.cherry.getMarkdown() : '';
     }
 
     /**
      * 获取当前HTML内容
      */
     getHtml() {
-        return this.$cherry ? this.$cherry.getHtml() : '';
+        return this.cherry ? this.cherry.getHtml() : '';
     }
 
     /**
@@ -298,7 +224,6 @@ class Markdown {
 
         this.diffDialogState = state;
         this.renderDiffDialog();
-
     }
 
     /**
@@ -531,8 +456,8 @@ class Markdown {
      */
     destroy() {
         this.closeDiffDialog();
-        if (this.$cherry){
-            this.$cherry.wrapperDom.remove();
+        if (this.cherry && this.cherry.wrapperDom) {
+            this.cherry.wrapperDom.remove();
         }
     }
 }
