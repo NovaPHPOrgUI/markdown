@@ -1,0 +1,301 @@
+/*
+ * Penna 宿主：布局 + mdui 主题覆盖。
+ * 色板一律跟 --mdui-color-*，明暗随系统主题自动切换。
+ */
+
+/* -------------------------------------------------------------------------- */
+/* 布局                                                                       */
+/* -------------------------------------------------------------------------- */
+
+#editor,
+#comment-editor {
+    min-height: 0;
+}
+
+#cherry-markdown,
+#aiMarkdownContainer,
+#markdown {
+    width: 100%;
+}
+
+#editor > .penna,
+#comment-editor > .penna {
+    height: 100%;
+}
+
+.markdown-host--preview {
+    height: auto;
+    min-height: 12rem;
+    display: block;
+}
+
+.markdown-host--preview > .penna,
+.markdown-host--preview > .penna-render {
+    height: auto;
+    min-height: 12rem;
+}
+
+#markdown.markdown-host--preview,
+#markdown.markdown-host--preview > .penna,
+#markdown.markdown-host--preview > .penna-render {
+    min-height: min(70vh, 48rem);
+}
+
+.markdown-host--preview.markdown-host--with-toc {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+}
+
+.markdown-host--preview.markdown-host--with-toc > .penna-render {
+    flex: 1;
+    min-width: 0;
+}
+
+.markdown-preview-toc {
+    position: sticky;
+    top: 5rem;
+    width: 14rem;
+    flex-shrink: 0;
+    max-height: calc(100vh - 6rem);
+    overflow: auto;
+    padding: 0.75rem 0.5rem;
+    background: rgb(var(--mdui-color-surface-container-low));
+    border-radius: var(--mdui-shape-corner-extra-small, 4px);
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+.markdown-preview-toc ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.markdown-preview-toc ul ul {
+    padding-left: 0.75rem;
+}
+
+.markdown-preview-toc a {
+    display: block;
+    padding: 0.25rem 0.5rem;
+    color: rgba(var(--mdui-color-on-surface-variant), 0.9);
+    text-decoration: none;
+    border-radius: var(--mdui-shape-corner-extra-small, 4px);
+}
+
+.markdown-preview-toc a:hover {
+    color: rgb(var(--mdui-color-primary));
+    background: rgba(var(--mdui-color-primary), 0.08);
+}
+
+@media (max-width: 960px) {
+    .markdown-host--preview.markdown-host--with-toc {
+        flex-direction: column;
+    }
+
+    .markdown-preview-toc {
+        position: static;
+        width: 100%;
+        max-height: 12rem;
+    }
+}
+
+.markdown-host--preview .penna-body {
+    overflow: visible;
+}
+
+.markdown-host--preview .penna-preview {
+    overflow: visible;
+}
+
+.markdown-host--preview .penna-statusbar-wrap {
+    display: none;
+}
+
+#comment-editor .penna-preview,
+#markdown .penna-preview {
+    padding: 0;
+}
+
+/* -------------------------------------------------------------------------- */
+/* mdui → Penna 色板（覆盖 default / penna-dark 内置 token）                   */
+/* -------------------------------------------------------------------------- */
+
+.markdown-host,
+.markdown-host .penna,
+.markdown-host.penna-dark .penna,
+.markdown-host .penna-render,
+.markdown-host.penna-dark .penna-render {
+    --penna-c-bg: rgb(var(--mdui-color-background));
+    --penna-c-bg-elevated: rgb(var(--mdui-color-surface-container-lowest));
+    --penna-c-text-1: rgb(var(--mdui-color-on-background));
+    --penna-c-text-2: rgba(var(--mdui-color-on-surface), 0.78);
+    --penna-c-text-3: rgba(var(--mdui-color-on-surface-variant), 0.56);
+    --penna-c-text-4: rgba(var(--mdui-color-on-surface-variant), 0.38);
+    --penna-c-border: rgba(var(--mdui-color-outline-variant), 0.6);
+    --penna-c-border-soft: rgba(var(--mdui-color-outline-variant), 0.35);
+    --penna-c-stroke: rgb(var(--mdui-color-outline));
+
+    --penna-c-brand-1: rgb(var(--mdui-color-primary));
+    --penna-c-brand-2: rgb(var(--mdui-color-primary));
+    --penna-c-brand-3: rgb(var(--mdui-color-secondary));
+    --penna-c-brand-soft: rgba(var(--mdui-color-primary), 0.14);
+    --penna-c-brand-on-bg: rgb(var(--mdui-color-on-primary));
+    --penna-c-brand-mark: rgb(var(--mdui-color-primary));
+    --penna-c-on-brand: rgb(var(--mdui-color-on-primary));
+
+    --penna-c-code-fg: rgb(var(--mdui-color-error));
+    --penna-c-code-block-header-bg: rgb(var(--mdui-color-surface-container));
+    --penna-c-code-block-code-bg: rgb(var(--mdui-color-surface-container-low));
+    --penna-c-code-block-shadow: none;
+
+    --penna-c-note: rgb(var(--mdui-color-primary));
+    --penna-c-note-mark: rgb(var(--mdui-color-tertiary));
+    --penna-c-note-on-bg: rgb(var(--mdui-color-primary-container));
+    --penna-c-alert-note-text: rgb(var(--mdui-color-primary));
+    --penna-c-alert-note-bg: rgba(var(--mdui-color-primary), 0.1);
+    --penna-c-alert-note-border: rgba(var(--mdui-color-primary), 0.28);
+
+    --penna-c-tip: rgb(var(--mdui-color-secondary));
+    --penna-c-tip-mark: rgb(var(--mdui-color-secondary));
+    --penna-c-tip-on-bg: rgb(var(--mdui-color-secondary-container));
+    --penna-c-alert-tip-text: rgb(var(--mdui-color-secondary));
+    --penna-c-alert-tip-bg: rgba(var(--mdui-color-secondary), 0.1);
+    --penna-c-alert-tip-border: rgba(var(--mdui-color-secondary), 0.28);
+
+    --penna-c-warning: rgb(var(--mdui-color-tertiary));
+    --penna-c-warning-mark: rgb(var(--mdui-color-tertiary));
+    --penna-c-warning-on-bg: rgb(var(--mdui-color-tertiary-container));
+    --penna-c-alert-warning-text: rgb(var(--mdui-color-tertiary));
+    --penna-c-alert-warning-bg: rgba(var(--mdui-color-tertiary), 0.12);
+    --penna-c-alert-warning-border: rgba(var(--mdui-color-tertiary), 0.3);
+
+    --penna-c-caution: rgb(var(--mdui-color-error));
+    --penna-c-caution-mark: rgb(var(--mdui-color-error));
+    --penna-c-caution-on-bg: rgb(var(--mdui-color-error-container));
+    --penna-c-alert-caution-text: rgb(var(--mdui-color-error));
+    --penna-c-alert-caution-bg: rgba(var(--mdui-color-error), 0.1);
+    --penna-c-alert-caution-border: rgba(var(--mdui-color-error), 0.28);
+
+    --penna-c-danger: rgb(var(--mdui-color-error));
+    --penna-c-danger-mark: rgb(var(--mdui-color-error));
+    --penna-c-danger-on-bg: rgb(var(--mdui-color-error-container));
+    --penna-c-alert-danger-text: rgb(var(--mdui-color-error));
+    --penna-c-alert-danger-bg: rgba(var(--mdui-color-error), 0.1);
+    --penna-c-alert-danger-border: rgba(var(--mdui-color-error), 0.28);
+
+    --penna-c-important: rgb(var(--mdui-color-primary));
+    --penna-c-important-mark: rgb(var(--mdui-color-secondary));
+    --penna-c-important-on-bg: rgb(var(--mdui-color-primary-container));
+    --penna-c-alert-important-text: rgb(var(--mdui-color-primary));
+    --penna-c-alert-important-bg: rgba(var(--mdui-color-primary), 0.1);
+    --penna-c-alert-important-border: rgba(var(--mdui-color-primary), 0.28);
+
+    --penna-c-media-player-bg: rgb(var(--mdui-color-surface-container));
+    --penna-c-media-shade: rgb(var(--mdui-color-surface));
+    --penna-c-contrast-light: #fff;
+    --penna-c-contrast-dark: #000;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Chrome：工具栏 / 侧栏 / 状态栏 / 编辑区，贴近 mdui 表面层级                   */
+/* -------------------------------------------------------------------------- */
+
+.markdown-host .penna {
+    background: rgb(var(--mdui-color-background));
+    color: rgb(var(--mdui-color-on-background));
+    font-family: inherit;
+}
+
+.markdown-host .penna-toolbar {
+    background: rgb(var(--mdui-color-surface-container));
+    border-bottom: 1px solid rgba(var(--mdui-color-outline-variant), 0.5);
+}
+
+.markdown-host .penna-toolbar-btn:hover,
+.markdown-host .penna-toolbar-menu-trigger[aria-expanded="true"] {
+    background: rgba(var(--mdui-color-on-surface), 0.08);
+}
+
+.markdown-host .penna-toolbar-menu-panel {
+    background: rgb(var(--mdui-color-surface-container-high));
+    border: 1px solid rgba(var(--mdui-color-outline-variant), 0.55);
+    border-radius: var(--mdui-shape-corner-extra-small, 4px);
+    box-shadow: var(--mdui-elevation-level2, 0 2px 6px rgba(0, 0, 0, 0.18));
+    color: rgb(var(--mdui-color-on-surface));
+}
+
+.markdown-host .penna-toolbar-menu-item:hover {
+    background: rgba(var(--mdui-color-on-surface), 0.08);
+}
+
+.markdown-host .penna-sidebar {
+    background: rgb(var(--mdui-color-surface-container-low));
+    border-right: 1px solid rgba(var(--mdui-color-outline-variant), 0.5);
+    color: rgb(var(--mdui-color-on-surface));
+}
+
+.markdown-host .penna-sidebar-tab.is-active {
+    color: rgb(var(--mdui-color-primary));
+    border-bottom-color: rgb(var(--mdui-color-primary));
+}
+
+.markdown-host .penna-divider {
+    background: rgba(var(--mdui-color-outline-variant), 0.45);
+}
+
+.markdown-host .penna-divider:hover,
+.markdown-host .penna-divider.is-dragging {
+    background: rgb(var(--mdui-color-primary));
+}
+
+.markdown-host .penna-statusbar-wrap,
+.markdown-host .penna-statusbar {
+    background: rgb(var(--mdui-color-surface-container));
+    border-top: 1px solid rgba(var(--mdui-color-outline-variant), 0.5);
+    color: rgba(var(--mdui-color-on-surface-variant), 0.85);
+}
+
+.markdown-host .penna-editor,
+.markdown-host .penna-preview {
+    background: rgb(var(--mdui-color-background));
+}
+
+.markdown-host .cm-editor {
+    background: transparent;
+    color: rgb(var(--mdui-color-on-background));
+}
+
+.markdown-host .cm-editor .cm-cursor {
+    border-left-color: rgb(var(--mdui-color-primary));
+}
+
+.markdown-host .cm-editor .cm-selectionBackground,
+.markdown-host .cm-editor.cm-focused .cm-selectionBackground {
+    background: rgba(var(--mdui-color-primary), 0.22) !important;
+}
+
+.markdown-host .penna-dialog,
+.markdown-host .penna-dialog-host .penna-dialog {
+    background: rgb(var(--mdui-color-surface-container-high));
+    color: rgb(var(--mdui-color-on-surface));
+    border: 1px solid rgba(var(--mdui-color-outline-variant), 0.55);
+    border-radius: var(--mdui-shape-corner-medium, 12px);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 纯预览：融入页面，不要独立「编辑器皮肤」底                                   */
+/* -------------------------------------------------------------------------- */
+
+.markdown-host--preview .penna,
+.markdown-host--preview .penna-editor,
+.markdown-host--preview .penna-preview,
+.markdown-host--preview .penna-render {
+    background: transparent !important;
+}
+
+.markdown-host--preview .penna-sidebar {
+    background: rgb(var(--mdui-color-surface-container-low));
+    border-radius: var(--mdui-shape-corner-extra-small, 4px);
+}
