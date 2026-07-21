@@ -24,6 +24,10 @@ class MarkdownEditor {
             editor: { ...(editor || {}), value: value || editor?.value || '' },
         });
 
+        // #editor 在 mdui-layout-main 的 light DOM 里，会被 slot 进 ShadowRoot。
+        // CM6 沿 assignedSlot 找 root，把 StyleModule 注进 ShadowRoot，对 light DOM 无效。
+        remountCodemirrorStyles(this.penna);
+
         this._offRendered = this.penna.eventBus.on('preview:rendered', (p) => {
             if (typeof p?.html === 'string') this.html = p.html;
         });
@@ -68,6 +72,21 @@ class MarkdownEditor {
         this.root.classList.remove('markdown-host');
         this.root.replaceChildren();
     }
+}
+
+/**
+ * 若 CM 样式挂在 ShadowRoot 上，改挂到 document，让 light DOM 里的编辑器能吃到样式。
+ * @param {{ editor?: { getView?: () => { root?: Node, _root?: Node, mountStyles?: () => void } } }} penna
+ */
+function remountCodemirrorStyles(penna) {
+    const view = penna.editor?.getView?.();
+    if (!view?.mountStyles) return;
+
+    const root = view.root ?? view._root;
+    if (!root || root === document || root.nodeType === Node.DOCUMENT_NODE) return;
+
+    view._root = document;
+    view.mountStyles();
 }
 
 /** @param {string} [mode] */
