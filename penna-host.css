@@ -7,117 +7,6 @@
 /* 布局                                                                       */
 /* -------------------------------------------------------------------------- */
 
-#editor,
-#comment-editor {
-    min-height: 0;
-}
-
-#cherry-markdown,
-#aiMarkdownContainer,
-#markdown {
-    width: 100%;
-}
-
-#editor > .penna,
-#comment-editor > .penna {
-    height: 100%;
-}
-
-.markdown-host--preview {
-    height: auto;
-    min-height: 12rem;
-    display: block;
-}
-
-.markdown-host--preview > .penna,
-.markdown-host--preview > .penna-render {
-    height: auto;
-    min-height: 12rem;
-}
-
-#markdown.markdown-host--preview,
-#markdown.markdown-host--preview > .penna,
-#markdown.markdown-host--preview > .penna-render {
-    min-height: min(70vh, 48rem);
-}
-
-.markdown-host--preview.markdown-host--with-toc {
-    display: flex;
-    align-items: flex-start;
-    gap: 1.25rem;
-}
-
-.markdown-host--preview.markdown-host--with-toc > .penna-render {
-    flex: 1;
-    min-width: 0;
-}
-
-.markdown-preview-toc {
-    position: sticky;
-    top: 5rem;
-    width: 14rem;
-    flex-shrink: 0;
-    max-height: calc(100vh - 6rem);
-    overflow: auto;
-    padding: 0.75rem 0.5rem;
-    background: rgb(var(--mdui-color-surface-container-low));
-    border-radius: var(--mdui-shape-corner-extra-small, 4px);
-    font-size: 0.875rem;
-    line-height: 1.4;
-}
-
-.markdown-preview-toc ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
-
-.markdown-preview-toc ul ul {
-    padding-left: 0.75rem;
-}
-
-.markdown-preview-toc a {
-    display: block;
-    padding: 0.25rem 0.5rem;
-    color: rgba(var(--mdui-color-on-surface-variant), 0.9);
-    text-decoration: none;
-    border-radius: var(--mdui-shape-corner-extra-small, 4px);
-}
-
-.markdown-preview-toc a:hover {
-    color: rgb(var(--mdui-color-primary));
-    background: rgba(var(--mdui-color-primary), 0.08);
-}
-
-@media (max-width: 960px) {
-    .markdown-host--preview.markdown-host--with-toc {
-        flex-direction: column;
-    }
-
-    .markdown-preview-toc {
-        position: static;
-        width: 100%;
-        max-height: 12rem;
-    }
-}
-
-.markdown-host--preview .penna-body {
-    overflow: visible;
-}
-
-.markdown-host--preview .penna-preview {
-    overflow: visible;
-}
-
-.markdown-host--preview .penna-statusbar-wrap {
-    display: none;
-}
-
-#comment-editor .penna-preview,
-#markdown .penna-preview {
-    padding: 0;
-}
-
 /* -------------------------------------------------------------------------- */
 /* mdui → Penna 色板（覆盖 default / penna-dark 内置 token）                   */
 /* -------------------------------------------------------------------------- */
@@ -275,6 +164,8 @@
 .markdown-host .cm-editor.cm-focused .cm-selectionBackground {
     background: rgba(var(--mdui-color-primary), 0.22) !important;
 }
+
+
 
 .markdown-host .penna-dialog,
 .markdown-host .penna-dialog-host .penna-dialog {
