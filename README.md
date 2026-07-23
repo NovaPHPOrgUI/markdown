@@ -1,6 +1,6 @@
 # Markdown 组件
 
-基于 [penna-markdown@0.2.1](https://www.npmjs.com/package/penna-markdown) 的薄封装。
+基于 [penna-markdown@0.2.2](https://www.npmjs.com/package/penna-markdown) 的薄封装。
 
 编辑器与预览器**分开加载**：预览页只拉 `penna-render`（约 500KB），不要一上来就初始化完整编辑器。
 

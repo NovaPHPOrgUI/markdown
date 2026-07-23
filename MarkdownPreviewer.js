@@ -62,22 +62,15 @@ class MarkdownPreviewer {
     }
 
     /**
-     * 追加 markdown（流式场景）。尽量走 Renderer.render 增量更新，失败由库内自动全量兜底。
+     * 追加 markdown（流式场景）。走 Renderer.append 自带增量路径。
      * @param {string} [text]
      */
     append(text) {
         const chunk = text || '';
         if (!chunk) return;
 
-        const prev = this.md;
-        const next = prev + chunk;
-        this.md = next;
-
-        if (!prev) {
-            this.renderer.renderFull(next);
-        } else {
-            this.renderer.render(next, suffixAppendChanges(prev, next));
-        }
+        this.md += chunk;
+        this.renderer.append(chunk);
         this._fillToc(this.renderer.getToc());
     }
 
@@ -132,35 +125,6 @@ function resolveAppearance(mode) {
     const m = mode || localStorage.getItem('theme') || 'auto';
     if (m === 'dark' || m === 'light') return m;
     return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
-
-/** 行数（与 CodeMirror 一致：空串也算 1 行） */
-function lineCount(s) {
-    let n = 1;
-    for (let i = 0; i < s.length; i++) {
-        if (s.charCodeAt(i) === 10) n++;
-    }
-    return n;
-}
-
-/**
- * 纯后缀追加时的脏区描述，供 Renderer.render(md, changes) 增量用。
- * 形状对齐编辑器 convert2PennaChanges（1-based 行号）。
- * @param {string} prev
- * @param {string} next
- */
-function suffixAppendChanges(prev, next) {
-    const oldCount = lineCount(prev);
-    const newCount = lineCount(next);
-    return [{
-        fromA: oldCount,
-        toA: oldCount,
-        fromB: oldCount,
-        toB: newCount,
-        deletedLines: 0,
-        insertedLines: Math.max(0, newCount - oldCount),
-        isFullDocument: false,
-    }];
 }
 
 window.MarkdownPreviewer = MarkdownPreviewer;
