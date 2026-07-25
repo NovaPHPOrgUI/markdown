@@ -98,7 +98,9 @@
     --penna-c-brand-mark: rgb(var(--mdui-color-primary));
     --penna-c-on-brand: rgb(var(--mdui-color-on-primary));
 
-    --penna-c-code-fg: rgb(var(--mdui-color-error));
+    /* 行内 code：跟 primary，别用 error 红 */
+    --penna-c-code-fg: rgb(var(--mdui-color-primary));
+    /* 白天：轻微抬升面；夜间在下面 .penna-dark 再压成井 */
     --penna-c-code-block-header-bg: rgb(var(--mdui-color-surface-container));
     --penna-c-code-block-code-bg: rgb(var(--mdui-color-surface-container-low));
     --penna-c-code-block-shadow: none;
@@ -252,3 +254,143 @@
     background: rgb(var(--mdui-color-surface-container-low));
     border-radius: var(--mdui-shape-corner-extra-small, 4px);
 }
+
+/* -------------------------------------------------------------------------- */
+/* 代码块：夜间井底 + hljs 跟 mdui（覆盖 penna 写死的 GitHub 亮/暗色）          */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * 夜间 MD3 的 surface-container-* 偏「抬升变亮」，代码块用它会像白天灰卡片。
+ * 压成偏暗的井：lowest + 少许 on-surface。
+ * 选择器同时覆盖 penna-dark 与 html.mdui-theme-*，避免主题 class 不同步时亮色语法糊在暗底上。
+ */
+.markdown-host.penna-dark,
+html.mdui-theme-dark .markdown-host {
+    --penna-c-code-block-header-bg: rgb(var(--mdui-color-surface-container));
+    --penna-c-code-block-code-bg: color-mix(
+        in srgb,
+        rgb(var(--mdui-color-on-surface)) 7%,
+        rgb(var(--mdui-color-surface-container-lowest))
+    );
+}
+
+@media (prefers-color-scheme: dark) {
+    html.mdui-theme-auto .markdown-host {
+        --penna-c-code-block-header-bg: rgb(var(--mdui-color-surface-container));
+        --penna-c-code-block-code-bg: color-mix(
+            in srgb,
+            rgb(var(--mdui-color-on-surface)) 7%,
+            rgb(var(--mdui-color-surface-container-lowest))
+        );
+    }
+}
+
+/* 默认正文色：别锁死 #24292e */
+.markdown-host .penna-code-block .hljs,
+.markdown-host pre:not(.penna-code-block__pre) .hljs {
+    background: transparent;
+    color: rgb(var(--mdui-color-on-surface));
+}
+
+/* 白天语法：映射到 mdui 语义色 */
+.markdown-host .penna-code-block .hljs-keyword,
+.markdown-host .penna-code-block .hljs-doctag,
+.markdown-host .penna-code-block .hljs-meta .hljs-keyword,
+.markdown-host .penna-code-block .hljs-template-tag,
+.markdown-host .penna-code-block .hljs-template-variable,
+.markdown-host .penna-code-block .hljs-type,
+.markdown-host .penna-code-block .hljs-variable.language_,
+.markdown-host pre:not(.penna-code-block__pre) .hljs-keyword,
+.markdown-host pre:not(.penna-code-block__pre) .hljs-doctag,
+.markdown-host pre:not(.penna-code-block__pre) .hljs-type,
+.markdown-host pre:not(.penna-code-block__pre) .hljs-variable.language_ {
+    color: rgb(var(--mdui-color-error));
+}
+
+.markdown-host .penna-code-block .hljs-title,
+.markdown-host .penna-code-block .hljs-title.class_,
+.markdown-host .penna-code-block .hljs-title.class_.inherited__,
+.markdown-host .penna-code-block .hljs-title.function_,
+.markdown-host pre:not(.penna-code-block__pre) .hljs-title,
+.markdown-host pre:not(.penna-code-block__pre) .hljs-title.function_ {
+    color: rgb(var(--mdui-color-primary));
+}
+
+.markdown-host .penna-code-block .hljs-attr,
+.markdown-host .penna-code-block .hljs-attribute,
+.markdown-host .penna-code-block .hljs-literal,
+.markdown-host .penna-code-block .hljs-meta,
+.markdown-host .penna-code-block .hljs-number,
+.markdown-host .penna-code-block .hljs-operator,
+.markdown-host .penna-code-block .hljs-variable,
+.markdown-host .penna-code-block .hljs-selector-attr,
+.markdown-host .penna-code-block .hljs-selector-class,
+.markdown-host .penna-code-block .hljs-selector-id,
+.markdown-host .penna-code-block .hljs-section,
+.markdown-host pre:not(.penna-code-block__pre) .hljs-attr,
+.markdown-host pre:not(.penna-code-block__pre) .hljs-literal,
+.markdown-host pre:not(.penna-code-block__pre) .hljs-number,
+.markdown-host pre:not(.penna-code-block__pre) .hljs-variable,
+.markdown-host pre:not(.penna-code-block__pre) .hljs-section {
+    color: rgb(var(--mdui-color-secondary));
+}
+
+.markdown-host .penna-code-block .hljs-string,
+.markdown-host .penna-code-block .hljs-meta .hljs-string,
+.markdown-host .penna-code-block .hljs-regexp,
+.markdown-host pre:not(.penna-code-block__pre) .hljs-string,
+.markdown-host pre:not(.penna-code-block__pre) .hljs-regexp {
+    color: rgb(var(--mdui-color-tertiary));
+}
+
+.markdown-host .penna-code-block .hljs-built_in,
+.markdown-host .penna-code-block .hljs-symbol,
+.markdown-host pre:not(.penna-code-block__pre) .hljs-built_in,
+.markdown-host pre:not(.penna-code-block__pre) .hljs-symbol {
+    color: rgb(var(--mdui-color-tertiary));
+}
+
+.markdown-host .penna-code-block .hljs-comment,
+.markdown-host .penna-code-block .hljs-code,
+.markdown-host .penna-code-block .hljs-formula,
+.markdown-host pre:not(.penna-code-block__pre) .hljs-comment,
+.markdown-host pre:not(.penna-code-block__pre) .hljs-code,
+.markdown-host pre:not(.penna-code-block__pre) .hljs-formula {
+    color: rgba(var(--mdui-color-on-surface-variant), 0.72);
+}
+
+.markdown-host .penna-code-block .hljs-name,
+.markdown-host .penna-code-block .hljs-quote,
+.markdown-host .penna-code-block .hljs-selector-pseudo,
+.markdown-host .penna-code-block .hljs-selector-tag,
+.markdown-host pre:not(.penna-code-block__pre) .hljs-name,
+.markdown-host pre:not(.penna-code-block__pre) .hljs-selector-tag {
+    color: rgb(var(--mdui-color-secondary));
+}
+
+.markdown-host .penna-code-block .hljs-subst,
+.markdown-host .penna-code-block .hljs-emphasis,
+.markdown-host .penna-code-block .hljs-strong,
+.markdown-host pre:not(.penna-code-block__pre) .hljs-subst {
+    color: rgb(var(--mdui-color-on-surface));
+}
+
+.markdown-host .penna-code-block .hljs-addition,
+.markdown-host pre:not(.penna-code-block__pre) .hljs-addition {
+    color: rgb(var(--mdui-color-primary));
+    background-color: rgba(var(--mdui-color-primary), 0.12);
+}
+
+.markdown-host .penna-code-block .hljs-deletion,
+.markdown-host pre:not(.penna-code-block__pre) .hljs-deletion {
+    color: rgb(var(--mdui-color-error));
+    background-color: rgba(var(--mdui-color-error), 0.12);
+}
+
+/* 行内 code 背景也跟表面层级，夜间不会发灰白 */
+.markdown-host .penna-render :not(pre) > code {
+    color: var(--penna-c-code-fg);
+    background: color-mix(in srgb, rgb(var(--mdui-color-on-surface)) 8%, transparent);
+    border-color: rgba(var(--mdui-color-outline-variant), 0.45);
+}
+
