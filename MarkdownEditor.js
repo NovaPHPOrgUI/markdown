@@ -17,11 +17,17 @@ class MarkdownEditor {
         this.html = '';
         this.root.classList.add('markdown-host');
 
-        const { onChange, value, appearance, editor, ...opts } = config;
+        // Penna 从 editor.* 读 onAiRequest / onParseFile，不认顶层
+        const { onChange, value, appearance, editor, onAiRequest, onParseFile, ...opts } = config;
         this.penna = new Api.Penna(this.root, {
             ...opts,
             appearance: appearance || resolveAppearance(),
-            editor: { ...(editor || {}), value: value || editor?.value || '' },
+            editor: {
+                ...(editor || {}),
+                value: value || editor?.value || '',
+                onAiRequest: onAiRequest || editor?.onAiRequest,
+                onParseFile: onParseFile || editor?.onParseFile,
+            },
         });
 
         // #editor 在 mdui-layout-main 的 light DOM 里，会被 slot 进 ShadowRoot。
