@@ -1,5 +1,6 @@
 /**
  * 纯 Markdown 预览：PennaNextRenderer + 官方 Theme/EventBus/Log。
+ * TOC 为本站手搓（非 Penna sidebar），样式见 penna-host.css。
  */
 class MarkdownPreviewer {
     /**
@@ -29,7 +30,8 @@ class MarkdownPreviewer {
 
         this.mount = document.createElement('div');
         this.mount.className = 'penna penna-render';
-        this.root.append(this.tocEl, this.mount);
+        // 正文在前、TOC 在后：配合 CSS grid 把 TOC 放右侧
+        this.root.append(this.mount, this.tocEl);
 
         const log = new Api.Log(false);
         const eventBus = new Api.EventBus(false, '[penna]', log);
@@ -43,9 +45,7 @@ class MarkdownPreviewer {
             logger: log,
         });
 
-        this._onTheme = (mode) => this.theme.setLightDark(resolveAppearance(mode));
-        $.emitter.on('theme', this._onTheme);
-        this.theme.setLightDark(resolveAppearance());
+        this._unbindTheme = bindPennaTheme(this.theme);
 
         if (opts.value) this.setMarkdown(opts.value);
     }
@@ -62,7 +62,7 @@ class MarkdownPreviewer {
     }
 
     /**
-     * 追加 markdown（流式场景）。走 Renderer.append 自带增量路径。
+     * 追加 markdown（流式）。走 Renderer.append 增量路径。
      * @param {string} [text]
      */
     append(text) {
@@ -113,18 +113,11 @@ class MarkdownPreviewer {
     }
 
     destroy() {
-        $.emitter.off('theme', this._onTheme);
+        this._unbindTheme?.();
         this.renderer.destroy();
         this.root.classList.remove('markdown-host', 'markdown-host--preview', 'markdown-host--with-toc');
         this.root.replaceChildren();
     }
-}
-
-/** @param {string} [mode] */
-function resolveAppearance(mode) {
-    const m = mode || localStorage.getItem('theme') || 'auto';
-    if (m === 'dark' || m === 'light') return m;
-    return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
 window.MarkdownPreviewer = MarkdownPreviewer;
