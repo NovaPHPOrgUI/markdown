@@ -12,7 +12,7 @@
 | `penna.min.js` | 编辑器 IIFE，全局 `PennaNextEditor` |
 | `penna-render.min.css` | 预览渲染样式 |
 | `penna-editor-base.min.css` | 编辑器 chrome |
-| `penna-host.css` | 挂载点布局 + mdui 主题色覆盖 + 预览 TOC |
+| `penna-host.css` | 挂载点布局 + mdui 主题色覆盖 |
 | `penna-theme.js` | `resolvePennaAppearance` / `bindPennaTheme` |
 | `MarkdownPreviewer.js` | 纯预览 |
 | `MarkdownEditor.js` | 编辑器 |
@@ -25,15 +25,16 @@ window.pageLoadFiles = ['MarkdownPreviewer']; // 或 MarkdownEditor
 
 ## MarkdownPreviewer
 
+纯正文渲染，不含 TOC。目录由调用方用 `getToc()` 自行渲染（见 `page.tpl` / `page.js`）。
+
 ```js
 const md = new MarkdownPreviewer('markdown', {
-  sidebar: true,   // 启用 TOC（本站手搓，非 Penna sidebar）
   value: '# hi',
 });
 
 md.setMarkdown('# title');
 md.append('\n\nmore');   // 流式增量
-md.setTocVisible(true);
+md.getToc();             // [{ level, text, id }]，供外部渲染目录
 md.getHtml();
 md.destroy();
 ```
