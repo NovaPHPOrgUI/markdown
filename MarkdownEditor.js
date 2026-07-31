@@ -40,8 +40,28 @@ class MarkdownEditor {
         this._unbindTheme = bindPennaTheme(this.penna.theme);
     }
 
+    /**
+     * 整篇替换文档。必须用 setState 重建 EditorState，不能 dispatch changes：
+     * Penna 默认 setMarkdown 会把「旧文档 → 新文档」写进 undo 栈，
+     * 切文档后再 Ctrl+Z 就会撤回到上一篇，看起来像当前文档失踪。
+     */
     setMarkdown(text) {
-        this.penna.setMarkdown(text || '');
+        const md = text || '';
+        const view = this.penna.editor?.getView?.();
+        const base = view?.state?.config?.base;
+        if (!view || !base) {
+            this.penna.setMarkdown(md);
+            return;
+        }
+        if (view.state.doc.toString() === md) return;
+
+        const EditorState = view.state.constructor;
+        view.setState(EditorState.create({
+            doc: md,
+            extensions: base,
+        }));
+        // setState 会重建 view plugin，StyleModule 可能再次注进 ShadowRoot
+        remountCodemirrorStyles(this.penna);
     }
 
     getMarkdown() {
