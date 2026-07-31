@@ -44,6 +44,9 @@ class MarkdownEditor {
      * 整篇替换文档。必须用 setState 重建 EditorState，不能 dispatch changes：
      * Penna 默认 setMarkdown 会把「旧文档 → 新文档」写进 undo 栈，
      * 切文档后再 Ctrl+Z 就会撤回到上一篇，看起来像当前文档失踪。
+     *
+     * setState 不产生 docChanged 事务，预览听不到 editor:change，
+     * 必须补发，否则 .penna-render 一直空着。
      */
     setMarkdown(text) {
         const md = text || '';
@@ -53,15 +56,18 @@ class MarkdownEditor {
             this.penna.setMarkdown(md);
             return;
         }
-        if (view.state.doc.toString() === md) return;
 
-        const EditorState = view.state.constructor;
-        view.setState(EditorState.create({
-            doc: md,
-            extensions: base,
-        }));
-        // setState 会重建 view plugin，StyleModule 可能再次注进 ShadowRoot
-        remountCodemirrorStyles(this.penna);
+        if (view.state.doc.toString() !== md) {
+            const EditorState = view.state.constructor;
+            view.setState(EditorState.create({
+                doc: md,
+                extensions: base,
+            }));
+            // setState 会重建 view plugin，StyleModule 可能再次注进 ShadowRoot
+            remountCodemirrorStyles(this.penna);
+        }
+
+        this.penna.eventBus.emit('editor:change', { markdown: md });
     }
 
     getMarkdown() {
