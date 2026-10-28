@@ -8,6 +8,9 @@ class MarkdownPreviewer {
      * @param {object} [opts]
      * @param {string} [opts.value] 初始 markdown
      * @param {string} [opts.themeId]
+     * @param {boolean} [opts.engines=true] false 时不接本地图表库，公式 / 图表保持远程 <img>。
+     *   给「渲染结果要拿去别处用」的场景（RSS、html 缓存）：本地库水合出来的 SVG / canvas
+     *   离开这个页面就没法用，远程图片地址反而哪儿都能显示。
      */
     constructor(id, opts = {}) {
         this.root = document.getElementById(id);
@@ -36,6 +39,7 @@ class MarkdownPreviewer {
             theme: this.theme,
             eventBus,
             logger: log,
+            engines: opts.engines === false ? undefined : pennaEngines(),
         });
 
         this._unbindTheme = bindPennaTheme(this.theme);

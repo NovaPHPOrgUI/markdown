@@ -2,6 +2,7 @@
  * Markdown 编辑器：PennaNextEditor.Penna 薄封装。
  * 配置透传 PennaOptions；onChange / value 为本站附加项。
  * onAiRequest / onParseFile 必须进 editor.*（Penna 不认顶层）。
+ * 预览区默认接本地图表库（penna-engines.js），传 preview.engines 可覆盖。
  */
 class MarkdownEditor {
     /**
@@ -17,7 +18,7 @@ class MarkdownEditor {
 
         this.root.classList.add('markdown-host');
 
-        const { onChange, value, appearance, editor, onAiRequest, onParseFile, ...opts } = config;
+        const { onChange, value, appearance, editor, preview, onAiRequest, onParseFile, ...opts } = config;
         this.penna = new Api.Penna(this.root, {
             ...opts,
             appearance: appearance || resolvePennaAppearance(),
@@ -26,6 +27,10 @@ class MarkdownEditor {
                 value: value || editor?.value || '',
                 onAiRequest: onAiRequest || editor?.onAiRequest,
                 onParseFile: onParseFile || editor?.onParseFile,
+            },
+            preview: {
+                engines: pennaEngines(),
+                ...(preview || {}),
             },
         });
 
