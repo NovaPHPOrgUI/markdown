@@ -63,6 +63,7 @@ ed.destroy();
 ## 主题
 
 - 色板：`penna-host.css` 把 `--penna-c-*` 接到 `--mdui-color-*`
+- 形状：同文件把 penna 的描边 + 小圆角换成 MD3 色阶 + `--mdui-shape-corner-*`；必须在 `penna-render.min.css` 之后加载
 - 明暗：`bindPennaTheme` 订阅 `$.emitter('theme')`，调用 `theme.setLightDark`（挂 `penna-dark`，hljs 等依赖它）
 
 ## 升级 penna-markdown

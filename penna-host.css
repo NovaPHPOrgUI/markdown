@@ -9,78 +9,71 @@
 
 .markdown-host,
 .markdown-host .penna,
-.markdown-host .penna-render {
+.markdown-host .penna-render,
+body > .penna.penna-render { /* 脚注浮层、图片预览挂在 body 下，不在宿主里 */
     --penna-c-bg: rgb(var(--mdui-color-background));
-    --penna-c-bg-elevated: rgb(var(--mdui-color-surface-container-lowest));
+    --penna-c-bg-elevated: rgb(var(--mdui-color-surface-container));
     --penna-c-text-1: rgb(var(--mdui-color-on-background));
     --penna-c-text-2: rgba(var(--mdui-color-on-surface), 0.78);
     --penna-c-text-3: rgba(var(--mdui-color-on-surface-variant), 0.56);
     --penna-c-text-4: rgba(var(--mdui-color-on-surface-variant), 0.38);
-    --penna-c-border: rgba(var(--mdui-color-outline-variant), 0.6);
     --penna-c-border-soft: rgba(var(--mdui-color-outline-variant), 0.35);
-    --penna-c-stroke: rgb(var(--mdui-color-outline));
 
     --penna-c-brand-1: rgb(var(--mdui-color-primary));
     --penna-c-brand-2: rgb(var(--mdui-color-primary));
     --penna-c-brand-3: rgb(var(--mdui-color-secondary));
     --penna-c-brand-soft: rgba(var(--mdui-color-primary), 0.14);
-    --penna-c-brand-on-bg: rgb(var(--mdui-color-on-primary));
     --penna-c-brand-mark: rgb(var(--mdui-color-primary));
     --penna-c-on-brand: rgb(var(--mdui-color-on-primary));
 
     /* 行内 code：跟 primary，别用 error 红 */
     --penna-c-code-fg: rgb(var(--mdui-color-primary));
-    /* 白天：轻微抬升面；夜间在下面 .penna-dark 再压成井 */
-    --penna-c-code-block-header-bg: rgb(var(--mdui-color-surface-container));
-    --penna-c-code-block-code-bg: rgb(var(--mdui-color-surface-container-low));
+    --penna-c-code-block-header-bg: rgba(var(--mdui-color-on-surface), 0.04);
+    --penna-c-code-block-code-bg: rgba(var(--mdui-color-on-surface), 0.04);
     --penna-c-code-block-shadow: none;
 
     --penna-c-note: rgb(var(--mdui-color-primary));
-    --penna-c-note-mark: rgb(var(--mdui-color-tertiary));
-    --penna-c-note-on-bg: rgb(var(--mdui-color-primary-container));
+    --penna-c-note-mark: rgb(var(--mdui-color-primary));
     --penna-c-alert-note-text: rgb(var(--mdui-color-primary));
     --penna-c-alert-note-bg: rgba(var(--mdui-color-primary), 0.1);
-    --penna-c-alert-note-border: rgba(var(--mdui-color-primary), 0.28);
+    --penna-c-alert-note-border: transparent;
 
     --penna-c-tip: rgb(var(--mdui-color-secondary));
     --penna-c-tip-mark: rgb(var(--mdui-color-secondary));
-    --penna-c-tip-on-bg: rgb(var(--mdui-color-secondary-container));
     --penna-c-alert-tip-text: rgb(var(--mdui-color-secondary));
     --penna-c-alert-tip-bg: rgba(var(--mdui-color-secondary), 0.1);
-    --penna-c-alert-tip-border: rgba(var(--mdui-color-secondary), 0.28);
+    --penna-c-alert-tip-border: transparent;
 
-    --penna-c-warning: rgb(var(--mdui-color-tertiary));
-    --penna-c-warning-mark: rgb(var(--mdui-color-tertiary));
-    --penna-c-warning-on-bg: rgb(var(--mdui-color-tertiary-container));
-    --penna-c-alert-warning-text: rgb(var(--mdui-color-tertiary));
-    --penna-c-alert-warning-bg: rgba(var(--mdui-color-tertiary), 0.12);
-    --penna-c-alert-warning-border: rgba(var(--mdui-color-tertiary), 0.3);
+    /* MD3 没有警告色：取 penna 的橙，混入 on-surface 保证明暗两边的对比度 */
+    --penna-c-warning: color-mix(in srgb, var(--penna-c-logo-orange) 52%, rgb(var(--mdui-color-on-surface)));
+    --penna-c-warning-mark: var(--penna-c-warning);
+    --penna-c-alert-warning-text: var(--penna-c-warning);
+    --penna-c-alert-warning-bg: color-mix(in srgb, var(--penna-c-logo-orange) 14%, transparent);
+    --penna-c-alert-warning-border: transparent;
 
     --penna-c-caution: rgb(var(--mdui-color-error));
     --penna-c-caution-mark: rgb(var(--mdui-color-error));
-    --penna-c-caution-on-bg: rgb(var(--mdui-color-error-container));
     --penna-c-alert-caution-text: rgb(var(--mdui-color-error));
     --penna-c-alert-caution-bg: rgba(var(--mdui-color-error), 0.1);
-    --penna-c-alert-caution-border: rgba(var(--mdui-color-error), 0.28);
+    --penna-c-alert-caution-border: transparent;
 
     --penna-c-danger: rgb(var(--mdui-color-error));
     --penna-c-danger-mark: rgb(var(--mdui-color-error));
-    --penna-c-danger-on-bg: rgb(var(--mdui-color-error-container));
     --penna-c-alert-danger-text: rgb(var(--mdui-color-error));
     --penna-c-alert-danger-bg: rgba(var(--mdui-color-error), 0.1);
-    --penna-c-alert-danger-border: rgba(var(--mdui-color-error), 0.28);
+    --penna-c-alert-danger-border: transparent;
 
-    --penna-c-important: rgb(var(--mdui-color-primary));
-    --penna-c-important-mark: rgb(var(--mdui-color-secondary));
-    --penna-c-important-on-bg: rgb(var(--mdui-color-primary-container));
-    --penna-c-alert-important-text: rgb(var(--mdui-color-primary));
-    --penna-c-alert-important-bg: rgba(var(--mdui-color-primary), 0.1);
-    --penna-c-alert-important-border: rgba(var(--mdui-color-primary), 0.28);
+    --penna-c-important: rgb(var(--mdui-color-tertiary));
+    --penna-c-important-mark: rgb(var(--mdui-color-tertiary));
+    --penna-c-alert-important-text: rgb(var(--mdui-color-tertiary));
+    --penna-c-alert-important-bg: rgba(var(--mdui-color-tertiary), 0.12);
+    --penna-c-alert-important-border: transparent;
 
     --penna-c-media-player-bg: rgb(var(--mdui-color-surface-container));
     --penna-c-media-shade: rgb(var(--mdui-color-surface));
-    --penna-c-contrast-light: rgb(var(--mdui-color-surface));
-    --penna-c-contrast-dark: rgb(var(--mdui-color-on-surface));
+    /* 图片卡片的白字和黑蒙层，不随明暗翻转 */
+    --penna-c-contrast-light: rgb(var(--mdui-color-on-surface-dark));
+    --penna-c-contrast-dark: rgb(var(--mdui-color-scrim));
 }
 
 /* -------------------------------------------------------------------------- */
@@ -143,7 +136,7 @@
 }
 
 .markdown-host .penna-editor,
-.markdown-host .penna-preview {
+.markdown-host .penna .penna-preview {
     background: rgb(var(--mdui-color-background));
 }
 
@@ -186,141 +179,211 @@
 }
 
 /* -------------------------------------------------------------------------- */
-/* 代码块：夜间井底 + hljs 跟 mdui（覆盖 penna 写死的 GitHub 亮/暗色）          */
+/* 形状：penna 默认是 GitHub 的小圆角 + 描边，换成 MD3 的色阶 + 大圆角            */
+/* 选择器优先级与 penna 持平、靠加载顺序覆盖，页面自己的样式（如产品首页）仍能盖过这里 */
 /* -------------------------------------------------------------------------- */
 
-/*
- * 夜间 MD3 的 surface-container-* 偏「抬升变亮」，代码块用它会像白天灰卡片。
- * 压成偏暗的井：lowest + 少许 on-surface。
- * 选择器同时覆盖 penna-dark 与 html.mdui-theme-*，避免主题 class 不同步时亮色语法糊在暗底上。
- */
-.markdown-host.penna-dark,
-html.mdui-theme-dark .markdown-host {
-    --penna-c-code-block-header-bg: rgb(var(--mdui-color-surface-container));
-    --penna-c-code-block-code-bg: color-mix(
-        in srgb,
-        rgb(var(--mdui-color-on-surface)) 7%,
-        rgb(var(--mdui-color-surface-container-lowest))
-    );
+/* 4% on-surface 约等于 surface-container-low，叠加后嵌套的卡片自动深一级，不需要描边 */
+.penna-render pre,
+.penna-render blockquote,
+.penna-render .penna-card,
+.penna-render .penna-repo-card,
+.penna-render .penna-tabs,
+.penna-render .penna-collapse,
+.penna-render .penna-field-group,
+.penna-render .penna-media {
+    background: rgba(var(--mdui-color-on-surface), 0.04);
+    border: 0;
+    border-radius: var(--mdui-shape-corner-medium);
 }
 
-@media (prefers-color-scheme: dark) {
-    html.mdui-theme-auto .markdown-host {
-        --penna-c-code-block-header-bg: rgb(var(--mdui-color-surface-container));
-        --penna-c-code-block-code-bg: color-mix(
-            in srgb,
-            rgb(var(--mdui-color-on-surface)) 7%,
-            rgb(var(--mdui-color-surface-container-lowest))
-        );
-    }
+.penna-render .penna-alert,
+.penna-render .penna-image-card,
+.penna-render .penna-image-card__media,
+.penna-render .penna-card-masonry [class^=penna-card-masonry__v-] img {
+    border-radius: var(--mdui-shape-corner-medium);
 }
 
-/* 默认正文色：别锁死 #24292e */
-.markdown-host .penna-code-block .hljs,
-.markdown-host pre:not(.penna-code-block__pre) .hljs {
-    background: transparent;
+.penna-render img:where(:not([class])) {
+    border-radius: var(--mdui-shape-corner-small);
+}
+
+.penna-render h1,
+.penna-render h2 {
+    margin: 2.25rem 0 0.75rem;
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.penna-render blockquote {
+    position: relative;
+    padding: 0.875rem 1rem 0.875rem 1.75rem;
+}
+
+.penna-render blockquote::before {
+    content: "";
+    position: absolute;
+    inset: 0.875rem auto 0.875rem 0.875rem;
+    width: 0.25rem;
+    border-radius: var(--mdui-shape-corner-full);
+    background: rgb(var(--mdui-color-primary));
+}
+
+/* 标题保留语义色，正文用 on-surface，长段落才读得清 */
+.penna-render .penna-alert {
     color: rgb(var(--mdui-color-on-surface));
 }
 
-/* 白天语法：映射到 mdui 语义色 */
-.markdown-host .penna-code-block .hljs-keyword,
-.markdown-host .penna-code-block .hljs-doctag,
-.markdown-host .penna-code-block .hljs-meta .hljs-keyword,
-.markdown-host .penna-code-block .hljs-template-tag,
-.markdown-host .penna-code-block .hljs-template-variable,
-.markdown-host .penna-code-block .hljs-type,
-.markdown-host .penna-code-block .hljs-variable.language_,
-.markdown-host pre:not(.penna-code-block__pre) .hljs-keyword,
-.markdown-host pre:not(.penna-code-block__pre) .hljs-doctag,
-.markdown-host pre:not(.penna-code-block__pre) .hljs-type,
-.markdown-host pre:not(.penna-code-block__pre) .hljs-variable.language_ {
-    color: rgb(var(--mdui-color-error));
+.penna-render table {
+    --penna-table-head-bg: rgb(var(--mdui-color-surface-container));
+    --penna-table-row-bg: transparent;
+    --penna-table-stripe-bg: transparent;
+    border: 1px solid rgb(var(--mdui-color-outline-variant));
+    border-radius: var(--mdui-shape-corner-medium);
 }
 
-.markdown-host .penna-code-block .hljs-title,
-.markdown-host .penna-code-block .hljs-title.class_,
-.markdown-host .penna-code-block .hljs-title.class_.inherited__,
-.markdown-host .penna-code-block .hljs-title.function_,
-.markdown-host pre:not(.penna-code-block__pre) .hljs-title,
-.markdown-host pre:not(.penna-code-block__pre) .hljs-title.function_ {
+.penna-render th,
+.penna-render td {
+    border: 0;
+}
+
+.penna-render tbody td {
+    border-top: 1px solid rgb(var(--mdui-color-outline-variant));
+}
+
+.penna-render .penna-card.penna-link-card {
+    transition: background-color 0.2s;
+}
+
+.penna-render .penna-card.penna-link-card:hover {
+    background: rgba(var(--mdui-color-on-surface), 0.08);
+    box-shadow: none;
+}
+
+/* penna 0.2.7 把这两条编译成 .penna-card.penna-link-card__icon，匹配不到，图标会按原图尺寸撑开 */
+.penna-render .penna-link-card__icon {
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--mdui-shape-corner-small);
+    object-fit: cover;
+}
+
+.penna-render .penna-link-card__main {
+    flex: 1;
+    min-width: 0;
+}
+
+.penna-render .penna-collapse summary {
+    background: none;
+}
+
+.penna-render .penna-collapse summary:hover,
+.penna-render .penna-tabs__label:hover {
+    background: rgba(var(--mdui-color-on-surface), 0.08);
+}
+
+.penna-render .penna-steps > ol > li::before {
+    background: rgb(var(--mdui-color-secondary-container));
+    color: rgb(var(--mdui-color-on-secondary-container));
+    border: 0;
+    box-shadow: none;
+}
+
+.penna-render .penna-timeline-point {
+    box-shadow: none;
+}
+
+.penna-render .penna-code-block {
+    --cb-radius: var(--mdui-shape-corner-medium);
+}
+
+.penna-render .penna-code-block__panel,
+.penna-render .penna-code-block__header,
+.penna-render .penna-code-block__expand {
+    border: 0;
+}
+
+.penna-render .penna-copy-code-button {
+    border: 0;
+    border-radius: var(--mdui-shape-corner-full);
+}
+
+.penna-render :not(pre) > code,
+.penna-render .penna-field__default code {
+    background: rgba(var(--mdui-color-on-surface), 0.08);
+    border: 0;
+    border-radius: 0.375rem;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 代码高亮：hljs 跟 mdui。前缀必须和 .penna-dark .penna-render pre:not(...) 一样重，*/
+/* 少一级夜间就会退回 penna 写死的 GitHub 配色                                   */
+/* -------------------------------------------------------------------------- */
+
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-subst,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-emphasis,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-strong {
+    color: rgb(var(--mdui-color-on-surface));
+}
+
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-keyword,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-doctag,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-meta .hljs-keyword,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-template-tag,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-template-variable,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-type,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-variable.language_,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-name,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-selector-tag,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-selector-pseudo {
     color: rgb(var(--mdui-color-primary));
 }
 
-.markdown-host .penna-code-block .hljs-attr,
-.markdown-host .penna-code-block .hljs-attribute,
-.markdown-host .penna-code-block .hljs-literal,
-.markdown-host .penna-code-block .hljs-meta,
-.markdown-host .penna-code-block .hljs-number,
-.markdown-host .penna-code-block .hljs-operator,
-.markdown-host .penna-code-block .hljs-variable,
-.markdown-host .penna-code-block .hljs-selector-attr,
-.markdown-host .penna-code-block .hljs-selector-class,
-.markdown-host .penna-code-block .hljs-selector-id,
-.markdown-host .penna-code-block .hljs-section,
-.markdown-host pre:not(.penna-code-block__pre) .hljs-attr,
-.markdown-host pre:not(.penna-code-block__pre) .hljs-literal,
-.markdown-host pre:not(.penna-code-block__pre) .hljs-number,
-.markdown-host pre:not(.penna-code-block__pre) .hljs-variable,
-.markdown-host pre:not(.penna-code-block__pre) .hljs-section {
-    color: rgb(var(--mdui-color-secondary));
-}
-
-.markdown-host .penna-code-block .hljs-string,
-.markdown-host .penna-code-block .hljs-meta .hljs-string,
-.markdown-host .penna-code-block .hljs-regexp,
-.markdown-host pre:not(.penna-code-block__pre) .hljs-string,
-.markdown-host pre:not(.penna-code-block__pre) .hljs-regexp {
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-title,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-title.class_,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-title.class_.inherited__,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-title.function_,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-built_in,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-symbol,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-section {
     color: rgb(var(--mdui-color-tertiary));
 }
 
-.markdown-host .penna-code-block .hljs-built_in,
-.markdown-host .penna-code-block .hljs-symbol,
-.markdown-host pre:not(.penna-code-block__pre) .hljs-built_in,
-.markdown-host pre:not(.penna-code-block__pre) .hljs-symbol {
-    color: rgb(var(--mdui-color-tertiary));
-}
-
-.markdown-host .penna-code-block .hljs-comment,
-.markdown-host .penna-code-block .hljs-code,
-.markdown-host .penna-code-block .hljs-formula,
-.markdown-host pre:not(.penna-code-block__pre) .hljs-comment,
-.markdown-host pre:not(.penna-code-block__pre) .hljs-code,
-.markdown-host pre:not(.penna-code-block__pre) .hljs-formula {
-    color: rgba(var(--mdui-color-on-surface-variant), 0.72);
-}
-
-.markdown-host .penna-code-block .hljs-name,
-.markdown-host .penna-code-block .hljs-quote,
-.markdown-host .penna-code-block .hljs-selector-pseudo,
-.markdown-host .penna-code-block .hljs-selector-tag,
-.markdown-host pre:not(.penna-code-block__pre) .hljs-name,
-.markdown-host pre:not(.penna-code-block__pre) .hljs-selector-tag {
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-string,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-meta .hljs-string,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-regexp,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-quote {
     color: rgb(var(--mdui-color-secondary));
 }
 
-.markdown-host .penna-code-block .hljs-subst,
-.markdown-host .penna-code-block .hljs-emphasis,
-.markdown-host .penna-code-block .hljs-strong,
-.markdown-host pre:not(.penna-code-block__pre) .hljs-subst {
-    color: rgb(var(--mdui-color-on-surface));
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-attr,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-attribute,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-literal,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-meta,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-number,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-operator,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-variable,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-selector-attr,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-selector-class,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-selector-id,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-bullet {
+    color: var(--penna-c-warning);
 }
 
-.markdown-host .penna-code-block .hljs-addition,
-.markdown-host pre:not(.penna-code-block__pre) .hljs-addition {
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-comment,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-code,
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-formula {
+    color: rgba(var(--mdui-color-on-surface-variant), 0.8);
+}
+
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-addition {
     color: rgb(var(--mdui-color-primary));
     background-color: rgba(var(--mdui-color-primary), 0.12);
 }
 
-.markdown-host .penna-code-block .hljs-deletion,
-.markdown-host pre:not(.penna-code-block__pre) .hljs-deletion {
+.markdown-host .penna-render :is(.penna-code-block, pre:not(.penna-code-block__pre)) .hljs-deletion {
     color: rgb(var(--mdui-color-error));
     background-color: rgba(var(--mdui-color-error), 0.12);
 }
-
-/* 行内 code 背景也跟表面层级，夜间不会发灰白 */
-.markdown-host .penna-render :not(pre) > code {
-    color: var(--penna-c-code-fg);
-    background: color-mix(in srgb, rgb(var(--mdui-color-on-surface)) 8%, transparent);
-    border-color: rgba(var(--mdui-color-outline-variant), 0.45);
-}
-
